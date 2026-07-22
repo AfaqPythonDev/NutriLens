@@ -101,7 +101,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   hintText: 'e.g. 737628064502',
-                  prefixIcon: const Icon(LucideIcons.barcode),
+                  prefixIcon: const Icon(LucideIcons.scanLine),
                   suffixIcon: IconButton(
                     icon: const Icon(LucideIcons.arrowRight, color: AppColors.primary),
                     onPressed: () => _processBarcode(_barcodeController.text),
