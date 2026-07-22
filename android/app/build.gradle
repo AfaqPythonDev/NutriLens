@@ -25,7 +25,7 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.nutrilens.app"
-    compileSdkVersion 36
+    compileSdkVersion 35
     ndkVersion flutter.ndkVersion
 
     compileOptions {
@@ -44,7 +44,7 @@ android {
     defaultConfig {
         applicationId "com.nutrilens.app"
         minSdkVersion 24
-        targetSdkVersion 36
+        targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
