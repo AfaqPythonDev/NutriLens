@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import '../../core/config/env.dart';
-import '../../core/errors/failures.dart';
-import '../../core/network/dio_client.dart';
-import '../../models/food_result.dart';
-import '../../models/nutrition.dart';
+import 'package:nutrilens/core/config/env.dart';
+import 'package:nutrilens/core/errors/failures.dart';
+import 'package:nutrilens/core/network/dio_client.dart';
+import 'package:nutrilens/models/food_result.dart';
+import 'package:nutrilens/models/nutrition.dart';
 
 /// Gemini Vision AI Food Recognition & Nutrition Service.
 class GeminiService {
