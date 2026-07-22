@@ -24,14 +24,15 @@ workflows:
           flutter build apk --release \
             --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
             --dart-define=USDA_API_KEY=$USDA_API_KEY
-      - name: Build AAB (App Bundle for Play Store)
+      - name: Build AAB (App Bundle)
         script: |
           flutter build appbundle --release \
             --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
             --dart-define=USDA_API_KEY=$USDA_API_KEY
     artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/bundle/release/*.aab
       - build/**/outputs/**/*.apk
-      - build/**/outputs/**/*.aab
       - flutter_drive.log
     publishing:
       email:
