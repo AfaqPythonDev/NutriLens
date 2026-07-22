@@ -98,7 +98,7 @@ class _CustomButtonState extends State<CustomButton> with SingleTickerProviderSt
 
     final childContent = Row(
       mainAxisSize: widget.isFullWidth ? MainAxisSize.max : MainAxisSize.min,
-      main: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (widget.isLoading)
           SizedBox(
