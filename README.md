@@ -88,7 +88,7 @@ NutriLens includes a production-ready `codemagic.yaml` pipeline configured for a
 
 ### Setting up Codemagic:
 1. Connect your repository to **Codemagic**.
-2. Add an Environment variable group named **`nutrilens_secrets`** containing:
+2. Add global environment variables (or Environment variable group) containing:
    - `GEMINI_API_KEY` = your secret key
    - `USDA_API_KEY` = your secret key
    - `GOOGLE_SERVICES_JSON` = base64 encoded string of `android/app/google-services.json`
