@@ -20,7 +20,7 @@ migrate_working_dir/
 build/
 
 # Android
-android/app/google-services.json
+# android/app/google-services.json
 android/key.properties
 android/.gradle/
 android/captures/
