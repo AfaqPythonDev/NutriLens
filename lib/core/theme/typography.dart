@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'colors.dart';
+
+/// Typography scale for NutriLens using Google Fonts Inter.
+class AppTypography {
+  AppTypography._();
+
+  static TextStyle display(Color color) => GoogleFonts.inter(
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.2,
+      );
+
+  static TextStyle h1(Color color) => GoogleFonts.inter(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.25,
+      );
+
+  static TextStyle h2(Color color) => GoogleFonts.inter(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1.3,
+      );
+
+  static TextStyle body(Color color) => GoogleFonts.inter(
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        color: color,
+        height: 1.4,
+      );
+
+  static TextStyle bodyBold(Color color) => GoogleFonts.inter(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1.4,
+      );
+
+  static TextStyle label(Color color) => GoogleFonts.inter(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: color,
+        height: 1.3,
+      );
+
+  static TextStyle caption(Color color) => GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: color,
+        height: 1.2,
+      );
+
+  /// Tabular font for clear numeric macro readability
+  static TextStyle numberDisplay(Color color, {double fontSize = 24}) => GoogleFonts.inter(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w700,
+        color: color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+}

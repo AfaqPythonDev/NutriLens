@@ -1,0 +1,44 @@
+workflows:
+  android-build:
+    name: NutriLens Android Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      groups:
+        - nutrilens_secrets
+      vars:
+        PACKAGE_NAME: "com.nutrilens.app"
+    scripts:
+      - name: Set up google-services.json
+        script: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo $GOOGLE_SERVICES_JSON | base64 --decode > $CM_BUILD_DIR/android/app/google-services.json
+          fi
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Analyze code
+        script: flutter analyze
+      - name: Run unit & widget tests
+        script: flutter test
+      - name: Build APK (Release)
+        script: |
+          flutter build apk --release \
+            --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
+            --dart-define=USDA_API_KEY=$USDA_API_KEY
+      - name: Build AAB (App Bundle for Play Store)
+        script: |
+          flutter build appbundle --release \
+            --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
+            --dart-define=USDA_API_KEY=$USDA_API_KEY
+    artifacts:
+      - build/**/outputs/**/*.apk
+      - build/**/outputs/**/*.aab
+      - flutter_drive.log
+    publishing:
+      email:
+        recipients:
+          - dev@nutrilens.app
+        notify:
+          success: true
+          failure: true
