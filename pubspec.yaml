@@ -46,7 +46,7 @@ dependencies:
 
   # UI Design System & Visualization
   google_fonts: ^6.1.0
-  lucide_icons_flutter: ^0.2.0
+  lucide_icons_flutter: ^3.1.15
   fl_chart: ^0.66.0
 
 dev_dependencies:
