@@ -14,12 +14,8 @@ subprojects {
 }
 
 subprojects {
-    afterEvaluate { project ->
-        if (project.plugins.hasPlugin('com.android.application') || project.plugins.hasPlugin('com.android.library')) {
-            project.tasks.matching { it.name.contains('CheckAarMetadata') }.configureEach {
-                enabled = false
-            }
-        }
+    tasks.matching { it.name.contains('CheckAarMetadata') }.configureEach {
+        enabled = false
     }
 }
 
