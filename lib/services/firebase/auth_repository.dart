@@ -64,9 +64,13 @@ class AuthRepository {
   }
 
   /// Google Sign-In
-  Future<UserCredential?> signInWithGoogle() async {
+  Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
-      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      final GoogleSignIn googleSignIn = GoogleSignIn(
+        serverClientId: serverClientId ??
+            '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
+      );
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
       if (googleUser == null) return null; // Canceled
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;

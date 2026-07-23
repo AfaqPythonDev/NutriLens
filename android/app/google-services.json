@@ -12,7 +12,20 @@
           "package_name": "com.nutrilens.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "540029186072-mdphnl20hljvbfg93aut7sa4ctbqlgt8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nutrilens.app",
+            "certificate_hash": "d33300f9a3f0b4b6198f6288f76f05d95e4c8461"
+          }
+        },
+        {
+          "client_id": "540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
