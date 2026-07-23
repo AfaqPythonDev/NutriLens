@@ -9,9 +9,9 @@ class DioClient {
     _dio = dio ??
         Dio(
           BaseOptions(
-            connectTimeout: const Duration(seconds: 15),
-            receiveTimeout: const Duration(seconds: 15),
-            sendTimeout: const Duration(seconds: 15),
+            connectTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 60),
+            sendTimeout: const Duration(seconds: 60),
             headers: {
               'User-Agent': 'NutriLens/1.0 (contact@nutrilens.app)',
               'Accept': 'application/json',
