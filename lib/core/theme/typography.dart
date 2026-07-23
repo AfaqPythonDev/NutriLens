@@ -27,6 +27,13 @@ class AppTypography {
         height: 1.3,
       );
 
+  static TextStyle h3(Color color) => GoogleFonts.inter(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1.3,
+      );
+
   static TextStyle body(Color color) => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w400,
