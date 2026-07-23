@@ -14,7 +14,12 @@ class GeminiService {
 
   GeminiService({DioClient? dioClient}) : _dioClient = dioClient ?? DioClient();
 
-  static const String _kModel = 'gemini-2.5-flash';
+  /// List of Gemini models to try in order of preference & compatibility
+  static const List<String> _kCandidateModels = [
+    'gemini-1.5-flash',
+    'gemini-2.0-flash-exp',
+    'gemini-1.5-pro',
+  ];
 
   /// System prompt strictly enforcing JSON format and non-food rejection logic per Section 7.
   static const String _kPrompt = '''
@@ -39,22 +44,18 @@ Rules:
 - Numbers must be realistic per the serving described.
 ''';
 
-  /// Analyze image using Gemini 2.5 Flash REST API
+  /// Analyze image using Gemini Multimodal Vision REST API
   Future<FoodResult> analyzeFoodImage(File imageFile) async {
     final apiKey = await Env.getGeminiApiKey();
     if (apiKey.isEmpty) {
       throw const ServiceFailure(
-        'Gemini API key is missing. Please configure your API key in Settings or enter it when prompted.',
+        'Food recognition AI service is not configured. Please contact support.',
         code: 'MISSING_API_KEY',
       );
     }
 
     final bytes = await imageFile.readAsBytes();
     final base64Image = base64Encode(bytes);
-
-    final url =
-        'https://generativelanguage.googleapis.com/v1beta/models/$_kModel:generateContent?key=$apiKey';
-
     final mimeType = _mimeTypeForPath(imageFile.path);
 
     final requestBody = {
@@ -77,32 +78,46 @@ Rules:
       }
     };
 
-    try {
-      final response = await _dioClient.dio.post(
-        url,
-        data: requestBody,
-        options: Options(headers: {'Content-Type': 'application/json'}),
-      );
+    String lastError = 'Failed to communicate with Gemini AI.';
 
-      if (response.statusCode == 200 && response.data != null) {
-        final candidates = response.data['candidates'] as List?;
-        if (candidates != null && candidates.isNotEmpty) {
-          final parts = candidates[0]['content']['parts'] as List?;
-          if (parts != null && parts.isNotEmpty) {
-            final rawText = parts[0]['text'] as String? ?? '';
-            return parseGeminiResponse(rawText, imagePath: imageFile.path);
+    // Try candidate models sequentially until one succeeds
+    for (final model in _kCandidateModels) {
+      final url =
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey';
+
+      try {
+        final response = await _dioClient.dio.post(
+          url,
+          data: requestBody,
+          options: Options(headers: {'Content-Type': 'application/json'}),
+        );
+
+        if (response.statusCode == 200 && response.data != null) {
+          final candidates = response.data['candidates'] as List?;
+          if (candidates != null && candidates.isNotEmpty) {
+            final parts = candidates[0]['content']['parts'] as List?;
+            if (parts != null && parts.isNotEmpty) {
+              final rawText = parts[0]['text'] as String? ?? '';
+              return parseGeminiResponse(rawText, imagePath: imageFile.path);
+            }
           }
         }
+      } on DioException catch (e) {
+        lastError = _extractError(e);
+        // If error is about model availability, try next candidate model
+        if (lastError.contains('is no longer available') ||
+            lastError.contains('not found') ||
+            lastError.contains('404')) {
+          continue;
+        }
+        throw ServiceFailure(lastError, code: 'GEMINI_API_ERROR');
+      } catch (e) {
+        if (e is Failure) rethrow;
+        lastError = e.toString();
       }
-
-      throw const ServiceFailure('Empty response received from Gemini AI model.');
-    } on DioException catch (e) {
-      final errorMsg = _extractError(e);
-      throw ServiceFailure(errorMsg, code: 'GEMINI_API_ERROR');
-    } catch (e) {
-      if (e is Failure) rethrow;
-      throw ServiceFailure('Food analysis failed: ${e.toString()}');
     }
+
+    throw ServiceFailure(lastError, code: 'GEMINI_API_ERROR');
   }
 
   static String _mimeTypeForPath(String path) {

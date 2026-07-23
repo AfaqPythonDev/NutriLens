@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../core/config/env.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/widgets/custom_button.dart';
@@ -55,106 +54,17 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
     } catch (e) {
       if (_isCanceled || !mounted) return;
 
-      final isMissingKey = e.toString().contains('MISSING_API_KEY') || e.toString().contains('Gemini API key');
-
-      if (isMissingKey) {
-        _showApiKeyDialog();
-      }
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          duration: const Duration(seconds: 10),
-          content: Text(
-            isMissingKey
-                ? 'Gemini API key is not configured. Please enter your API key.'
-                : 'Analysis error: ${e.toString()}',
-          ),
+          duration: const Duration(seconds: 8),
+          content: Text('Analysis error: ${e.toString()}'),
           action: SnackBarAction(
-            label: isMissingKey ? 'Set API Key' : 'Retry',
-            onPressed: () {
-              if (isMissingKey) {
-                _showApiKeyDialog();
-              } else {
-                _startAnalysis();
-              }
-            },
+            label: 'Retry',
+            onPressed: _startAnalysis,
           ),
         ),
       );
     }
-  }
-
-  void _showApiKeyDialog() {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(LucideIcons.key, color: AppColors.primary),
-            const SizedBox(width: 10),
-            Text('Gemini API Key Required', style: AppTypography.h3(AppColors.darkTextPrimary)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'NutriLens uses Google Gemini AI to analyze meal photos and extract nutrition data.',
-              style: AppTypography.body(AppColors.darkTextSecondary),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller,
-              style: AppTypography.body(AppColors.darkTextPrimary),
-              decoration: InputDecoration(
-                hintText: 'Paste API Key (e.g. AIzaSy...)',
-                labelText: 'Gemini API Key',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Need a key? Get a free key at aistudio.google.com',
-              style: AppTypography.caption(AppColors.primary),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _cancel();
-            },
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () async {
-              final key = controller.text.trim();
-              if (key.isNotEmpty) {
-                await Env.setGeminiApiKey(key);
-                if (mounted) {
-                  Navigator.pop(ctx);
-                  _startAnalysis();
-                }
-              }
-            },
-            child: const Text('Save & Analyze', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
   }
 
   void _cancel() {
