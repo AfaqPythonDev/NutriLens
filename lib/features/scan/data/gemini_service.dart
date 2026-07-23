@@ -41,10 +41,10 @@ Rules:
 
   /// Analyze image using Gemini 2.5 Flash REST API
   Future<FoodResult> analyzeFoodImage(File imageFile) async {
-    final apiKey = Env.geminiApiKey;
+    final apiKey = await Env.getGeminiApiKey();
     if (apiKey.isEmpty) {
       throw const ServiceFailure(
-        'Gemini API key is not configured. Please supply --dart-define=GEMINI_API_KEY=your_key at build time.',
+        'Gemini API key is missing. Please configure your API key in Settings or enter it when prompted.',
         code: 'MISSING_API_KEY',
       );
     }
