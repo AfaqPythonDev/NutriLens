@@ -63,16 +63,25 @@ class AuthRepository {
     }
   }
 
-  /// Google Sign-In
+  /// Google Sign-In with fallback mechanisms
   Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
-      final GoogleSignIn googleSignIn = GoogleSignIn(
-        scopes: ['email', 'profile'],
-        serverClientId: serverClientId ??
-            '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
-      );
-      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
-      if (googleUser == null) return null; // Canceled
+      GoogleSignInAccount? googleUser;
+      
+      // Attempt 1: Standard GoogleSignIn using native default_web_client_id from google-services.json
+      try {
+        final googleSignIn = GoogleSignIn();
+        googleUser = await googleSignIn.signIn();
+      } catch (_) {
+        // Attempt 2: Explicit serverClientId fallback
+        final googleSignIn = GoogleSignIn(
+          serverClientId: serverClientId ??
+              '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
+        );
+        googleUser = await googleSignIn.signIn();
+      }
+
+      if (googleUser == null) return null; // User canceled sign-in
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final OAuthCredential credential = GoogleAuthProvider.credential(
@@ -89,7 +98,7 @@ class AuthRepository {
       final errorMsg = e.toString();
       if (errorMsg.contains('ApiException: 10') || errorMsg.contains('10:')) {
         throw AuthFailure(
-          'Google Sign-In Error (ApiException 10). Please clean and rebuild your app (flutter clean && flutter run) so Android compiles the updated google-services.json.\n\nDetails: $errorMsg',
+          'Google Sign-In Error (ApiException 10).\n\nPossible Causes:\n1. If testing a Codemagic APK: Update GOOGLE_SERVICES_JSON variable in Codemagic settings.\n2. If testing locally: Run "flutter clean && flutter run".\n3. Ensure "Support Email" is set under Firebase Console -> Project Settings.\n\nRaw error: $errorMsg',
           code: 'GOOGLE_SIGN_IN_NOT_CONFIGURED',
         );
       }
