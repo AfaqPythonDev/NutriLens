@@ -5,10 +5,6 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       flutter: stable
-      groups:
-        - api_keys
-        - google_credentials
-        - firebase_credentials
       vars:
         PACKAGE_NAME: "com.nutrilens.app"
     scripts:
