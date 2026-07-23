@@ -14,6 +14,8 @@ class GeminiService {
 
   GeminiService({DioClient? dioClient}) : _dioClient = dioClient ?? DioClient();
 
+  static const String _kModel = 'gemini-2.5-flash';
+
   /// System prompt strictly enforcing JSON format and non-food rejection logic per Section 7.
   static const String _kPrompt = '''
 You are a nutrition vision assistant. Analyze the attached image.
@@ -37,7 +39,7 @@ Rules:
 - Numbers must be realistic per the serving described.
 ''';
 
-  /// Analyze image using Gemini 2.0 Flash REST API
+  /// Analyze image using Gemini 2.5 Flash REST API
   Future<FoodResult> analyzeFoodImage(File imageFile) async {
     final apiKey = Env.geminiApiKey;
     if (apiKey.isEmpty) {
@@ -51,7 +53,9 @@ Rules:
     final base64Image = base64Encode(bytes);
 
     final url =
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey';
+        'https://generativelanguage.googleapis.com/v1beta/models/$_kModel:generateContent?key=$apiKey';
+
+    final mimeType = _mimeTypeForPath(imageFile.path);
 
     final requestBody = {
       "contents": [
@@ -60,7 +64,7 @@ Rules:
             {"text": _kPrompt},
             {
               "inline_data": {
-                "mime_type": "image/jpeg",
+                "mime_type": mimeType,
                 "data": base64Image
               }
             }
@@ -93,11 +97,34 @@ Rules:
 
       throw const ServiceFailure('Empty response received from Gemini AI model.');
     } on DioException catch (e) {
-      throw _dioClient.handleDioError(e);
+      final errorMsg = _extractError(e);
+      throw ServiceFailure(errorMsg, code: 'GEMINI_API_ERROR');
     } catch (e) {
       if (e is Failure) rethrow;
       throw ServiceFailure('Food analysis failed: ${e.toString()}');
     }
+  }
+
+  static String _mimeTypeForPath(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    if (lower.endsWith('.heif')) return 'image/heif';
+    return 'image/jpeg';
+  }
+
+  static String _extractError(DioException e) {
+    if (e.response != null && e.response?.data is Map) {
+      final data = e.response!.data as Map;
+      final error = data['error'];
+      if (error is Map) {
+        final message = error['message'];
+        if (message is String && message.isNotEmpty) return message;
+      }
+      return e.message ?? 'Bad response from Gemini API.';
+    }
+    return e.message ?? 'Unexpected network error occurred.';
   }
 
   /// Clean & parse minified JSON response from Gemini

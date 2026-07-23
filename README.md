@@ -10,7 +10,7 @@ NutriLens is a modern, dark-mode-first Flutter application designed for gym-goer
 
 - 📸 **F1 — Photo Capture & Gallery Import:** Capture live camera photos with torch control or import existing food photos from gallery.
 - 🚫 **F2 — Food-Only Image Validation:** Automatically rejects non-food photos (objects, screenshots, animals, empty plates) with friendly UI feedback.
-- 🤖 **F3 — Multimodal Gemini Vision AI:** Powered by Google's `gemini-2.0-flash` model for instant dish identification and macro estimation in structured minified JSON format.
+- 🤖 **F3 — Multimodal Gemini Vision AI:** Powered by Google's `gemini-2.5-flash` model for instant dish identification and macro estimation in structured minified JSON format.
 - 📊 **F4 — Dynamic Result Card:** Displays food name, confidence percentage badge, total calories, protein, carbs, and fat breakdown.
 - 🎚️ **F5 — Live Portion Adjuster:** Interactive slider and quick multiplier chips (`0.5x`, `1.0x`, `1.5x`, `2.0x`) with linear macro recalculation.
 - 📦 **F6 — Barcode Scanning & Open Food Facts:** On-device barcode lookup for packaged grocery products.
