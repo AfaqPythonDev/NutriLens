@@ -67,6 +67,7 @@ class AuthRepository {
   Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn(
+        scopes: ['email', 'profile'],
         serverClientId: serverClientId ??
             '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
       );
@@ -87,8 +88,8 @@ class AuthRepository {
       }
       final errorMsg = e.toString();
       if (errorMsg.contains('ApiException: 10') || errorMsg.contains('10:')) {
-        throw const AuthFailure(
-          'Google Sign-In setup incomplete: Please add your app\'s SHA-1 fingerprint in Firebase Console (Project Settings -> Android app) and enable Google Sign-in method.',
+        throw AuthFailure(
+          'Google Sign-In Error (ApiException 10). Please clean and rebuild your app (flutter clean && flutter run) so Android compiles the updated google-services.json.\n\nDetails: $errorMsg',
           code: 'GOOGLE_SIGN_IN_NOT_CONFIGURED',
         );
       }
