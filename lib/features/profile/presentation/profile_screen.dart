@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../models/user_profile.dart';
 import '../../../services/firebase/auth_repository.dart';
 import '../../../services/firebase/firestore_repository.dart';
+import '../../../services/local/hive_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -138,6 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
+    await LocalStorageService().setGuestMode(false);
     await _authRepo.signOut();
     if (mounted) {
       context.go('/auth');

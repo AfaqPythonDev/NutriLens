@@ -74,4 +74,18 @@ class LocalStorageService {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_kOnboardedKey) ?? false;
   }
+
+  static const String _kGuestKey = 'nutrilens_is_guest_flag';
+
+  /// Set guest mode flag
+  Future<void> setGuestMode(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kGuestKey, value);
+  }
+
+  /// Check if user is in guest mode
+  Future<bool> isGuestMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kGuestKey) ?? false;
+  }
 }

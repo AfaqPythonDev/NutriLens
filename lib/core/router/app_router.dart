@@ -16,6 +16,9 @@ import '../../features/scan/presentation/result_screen.dart';
 import '../../features/search/presentation/manual_search_screen.dart';
 import '../../models/food_result.dart';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/local/hive_service.dart';
+
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
 
@@ -23,9 +26,28 @@ class AppRouter {
   AppRouter._();
 
   static GoRouter createRouter({required String initialLocation}) {
+    final localStore = LocalStorageService();
+
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
       initialLocation: initialLocation,
+      redirect: (BuildContext context, GoRouterState state) async {
+        final user = FirebaseAuth.instance.currentUser;
+        final isGuest = await localStore.isGuestMode();
+        final allowedIn = (user != null) || isGuest;
+        final isAuthRoute = state.uri.path == '/auth';
+
+        if (!allowedIn && !isAuthRoute) {
+          return '/auth';
+        }
+
+        if (allowedIn && isAuthRoute) {
+          final isOnboarded = await localStore.isOnboarded();
+          return isOnboarded ? '/home' : '/onboarding';
+        }
+
+        return null;
+      },
       routes: [
         // Shell route for persistent bottom navigation
         ShellRoute(

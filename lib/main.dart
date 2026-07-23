@@ -17,11 +17,19 @@ void main() async {
     // Firebase initialization optional for guest local mode
   }
 
-  // Check onboarding status
+  // Check auth & guest status for initial route
   final localStore = LocalStorageService();
   final isOnboarded = await localStore.isOnboarded();
+  final isGuest = await localStore.isGuestMode();
+  final user = FirebaseAuth.instance.currentUser;
+  final allowedIn = (user != null) || isGuest;
 
-  final initialLocation = isOnboarded ? '/home' : '/onboarding';
+  final String initialLocation;
+  if (!allowedIn) {
+    initialLocation = '/auth';
+  } else {
+    initialLocation = isOnboarded ? '/home' : '/onboarding';
+  }
 
   runApp(
     ProviderScope(

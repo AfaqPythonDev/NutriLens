@@ -5,6 +5,7 @@ import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../services/firebase/auth_repository.dart';
+import '../../../services/local/hive_service.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -15,6 +16,7 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final AuthRepository _authRepo = AuthRepository();
+  final LocalStorageService _localStore = LocalStorageService();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -40,7 +42,11 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await _authRepo.signInWithEmail(email, password);
       }
-      if (mounted) context.go('/home');
+      await _localStore.setGuestMode(false);
+      if (mounted) {
+        final isOnboarded = await _localStore.isOnboarded();
+        context.go(isOnboarded ? '/home' : '/onboarding');
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -57,7 +63,9 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       await _authRepo.signInWithGoogle();
       if ((_authRepo.currentUser != null) && mounted) {
-        context.go('/home');
+        await _localStore.setGuestMode(false);
+        final isOnboarded = await _localStore.isOnboarded();
+        context.go(isOnboarded ? '/home' : '/onboarding');
       }
     } catch (e) {
       if (mounted) {
@@ -67,6 +75,14 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _skipAsGuest() async {
+    await _localStore.setGuestMode(true);
+    if (mounted) {
+      final isOnboarded = await _localStore.isOnboarded();
+      context.go(isOnboarded ? '/home' : '/onboarding');
     }
   }
 
@@ -158,7 +174,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
               Center(
                 child: TextButton(
-                  onPressed: () => context.go('/home'),
+                  onPressed: _skipAsGuest,
                   child: Text('Skip for now (Guest Mode)', style: AppTypography.label(textSecondary)),
                 ),
               ),
