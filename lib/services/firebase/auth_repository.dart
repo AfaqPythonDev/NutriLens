@@ -81,7 +81,14 @@ class AuthRepository {
       if (_auth.currentUser != null) {
         return null;
       }
-      throw AuthFailure('Google sign-in failed: ${e.toString()}');
+      final errorMsg = e.toString();
+      if (errorMsg.contains('ApiException: 10') || errorMsg.contains('10:')) {
+        throw const AuthFailure(
+          'Google Sign-In setup incomplete: Please add your app\'s SHA-1 fingerprint in Firebase Console (Project Settings -> Android app) and enable Google Sign-in method.',
+          code: 'GOOGLE_SIGN_IN_NOT_CONFIGURED',
+        );
+      }
+      throw AuthFailure('Google sign-in failed: $errorMsg');
     }
   }
 
