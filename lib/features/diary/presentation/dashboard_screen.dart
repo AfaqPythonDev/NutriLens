@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,19 +8,18 @@ import '../../../core/theme/typography.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/macro_ring.dart';
 import '../../../models/meal_entry.dart';
-import '../../../models/user_profile.dart';
+import '../../../providers/user_profile_provider.dart';
 import '../../../services/firebase/firestore_repository.dart';
 
-class DashboardScreen extends StatefulWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final FirestoreRepository _firestoreRepo = FirestoreRepository();
-  UserProfile _userProfile = UserProfile.defaultGuest();
   List<MealEntry> _todayMeals = [];
   bool _isLoading = true;
   final DateTime _selectedDate = DateTime.now();
@@ -33,12 +33,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _loadDashboardData() async {
     setState(() => _isLoading = true);
     try {
-      final profile = await _firestoreRepo.getProfile('guest');
       final meals = await _firestoreRepo.getMealsForDate('guest', _selectedDate);
 
       if (mounted) {
         setState(() {
-          _userProfile = profile;
           _todayMeals = meals;
           _isLoading = false;
         });
@@ -55,6 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userProfile = ref.watch(userProfileProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
@@ -90,13 +89,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     // Calorie Ring & Macro Dashboard Card
                     MacroRingDashboard(
                       consumedCalories: _consumedCalories,
-                      targetCalories: _userProfile.calorieTarget,
+                      targetCalories: userProfile.calorieTarget,
                       consumedProtein: _consumedProtein,
-                      targetProtein: _userProfile.proteinTarget,
+                      targetProtein: userProfile.proteinTarget,
                       consumedCarbs: _consumedCarbs,
-                      targetCarbs: _userProfile.carbTarget,
+                      targetCarbs: userProfile.carbTarget,
                       consumedFat: _consumedFat,
-                      targetFat: _userProfile.fatTarget,
+                      targetFat: userProfile.fatTarget,
                     ),
                     const SizedBox(height: 28),
 

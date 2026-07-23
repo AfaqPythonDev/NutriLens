@@ -4,6 +4,7 @@ import '../core/utils/nutrition_calculator.dart';
 @immutable
 class UserProfile {
   final String uid;
+  final String name;
   final String gender; // male | female
   final int age;
   final double heightCm;
@@ -19,6 +20,7 @@ class UserProfile {
 
   const UserProfile({
     required this.uid,
+    this.name = 'Gym Member',
     required this.gender,
     required this.age,
     required this.heightCm,
@@ -36,6 +38,7 @@ class UserProfile {
   /// Factory to construct default initial profile or calculate targets from metrics.
   factory UserProfile.create({
     required String uid,
+    String name = 'Gym Member',
     required String gender,
     required int age,
     required double heightCm,
@@ -59,6 +62,7 @@ class UserProfile {
 
     return UserProfile(
       uid: uid,
+      name: name,
       gender: gender,
       age: age,
       heightCm: heightCm,
@@ -76,6 +80,7 @@ class UserProfile {
 
   factory UserProfile.defaultGuest() => UserProfile.create(
         uid: 'guest',
+        name: 'Guest Gym Member',
         gender: 'male',
         age: 25,
         heightCm: 175.0,
@@ -87,6 +92,7 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
       uid: json['uid'] as String? ?? 'guest',
+      name: json['name'] as String? ?? 'Gym Member',
       gender: json['gender'] as String? ?? 'male',
       age: json['age'] as int? ?? 25,
       heightCm: (json['heightCm'] as num?)?.toDouble() ?? 175.0,
@@ -104,6 +110,7 @@ class UserProfile {
 
   Map<String, dynamic> toJson() => {
         'uid': uid,
+        'name': name,
         'gender': gender,
         'age': age,
         'heightCm': heightCm,
@@ -120,6 +127,7 @@ class UserProfile {
 
   UserProfile copyWith({
     String? uid,
+    String? name,
     String? gender,
     int? age,
     double? heightCm,
@@ -135,6 +143,7 @@ class UserProfile {
   }) {
     return UserProfile(
       uid: uid ?? this.uid,
+      name: name ?? this.name,
       gender: gender ?? this.gender,
       age: age ?? this.age,
       heightCm: heightCm ?? this.heightCm,
