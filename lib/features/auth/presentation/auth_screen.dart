@@ -55,8 +55,8 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _googleSignIn() async {
     setState(() => _isLoading = true);
     try {
-      final cred = await _authRepo.signInWithGoogle();
-      if (cred != null && mounted) {
+      await _authRepo.signInWithGoogle();
+      if ((_authRepo.currentUser != null) && mounted) {
         context.go('/home');
       }
     } catch (e) {

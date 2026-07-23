@@ -37,6 +37,10 @@ class AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(e.message ?? 'Authentication failed', code: e.code);
     } catch (e) {
+      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
+      if (_auth.currentUser != null) {
+        return null; // Successfully logged in despite response parsing error
+      }
       throw AuthFailure(e.toString());
     }
   }
@@ -51,6 +55,10 @@ class AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(e.message ?? 'Registration failed', code: e.code);
     } catch (e) {
+      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
+      if (_auth.currentUser != null) {
+        return null; // User successfully created & logged in despite response parsing error
+      }
       throw AuthFailure(e.toString());
     }
   }
@@ -69,6 +77,10 @@ class AuthRepository {
 
       return await _auth.signInWithCredential(credential);
     } catch (e) {
+      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
+      if (_auth.currentUser != null) {
+        return null;
+      }
       throw AuthFailure('Google sign-in failed: ${e.toString()}');
     }
   }
