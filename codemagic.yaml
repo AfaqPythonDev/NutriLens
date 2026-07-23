@@ -5,13 +5,24 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       flutter: stable
+      groups:
+        - api_keys
+        - google_credentials
+        - firebase_credentials
       vars:
         PACKAGE_NAME: "com.nutrilens.app"
     scripts:
       - name: Set up google-services.json
         script: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo $GOOGLE_SERVICES_JSON | base64 --decode > $CM_BUILD_DIR/android/app/google-services.json
+            if echo "$GOOGLE_SERVICES_JSON" | grep -q '^{'; then
+              echo "$GOOGLE_SERVICES_JSON" > $CM_BUILD_DIR/android/app/google-services.json
+            else
+              echo "$GOOGLE_SERVICES_JSON" | base64 --decode > $CM_BUILD_DIR/android/app/google-services.json
+            fi
+            echo "google-services.json created successfully."
+          else
+            echo "Notice: GOOGLE_SERVICES_JSON environment variable not provided."
           fi
       - name: Flutter pub get
         script: flutter pub get
@@ -21,14 +32,19 @@ workflows:
         script: flutter test
       - name: Build APK (Release)
         script: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "WARNING: GEMINI_API_KEY is missing or empty in Codemagic environment!"
+          else
+            echo "GEMINI_API_KEY detected in build environment."
+          fi
           flutter build apk --release \
-            --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
-            --dart-define=USDA_API_KEY=$USDA_API_KEY
+            --dart-define="GEMINI_API_KEY=$GEMINI_API_KEY" \
+            --dart-define="USDA_API_KEY=$USDA_API_KEY"
       - name: Build AAB (App Bundle)
         script: |
           flutter build appbundle --release \
-            --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
-            --dart-define=USDA_API_KEY=$USDA_API_KEY
+            --dart-define="GEMINI_API_KEY=$GEMINI_API_KEY" \
+            --dart-define="USDA_API_KEY=$USDA_API_KEY"
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
       - build/app/outputs/bundle/release/*.aab
