@@ -17,7 +17,6 @@ class GeminiService {
   /// List of Gemini models to try in order of preference & compatibility
   static const List<String> _kCandidateModels = [
     'gemini-2.5-flash',
-    'gemini-2.0-flash',
     'gemini-flash-latest',
   ];
 
