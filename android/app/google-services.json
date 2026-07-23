@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789000",
-    "project_id": "nutrilens-app",
-    "storage_bucket": "nutrilens-app.appspot.com"
+    "project_number": "540029186072",
+    "project_id": "nutrilens-c590d",
+    "storage_bucket": "nutrilens-c590d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789000:android:abcdef1234567890",
+        "mobilesdk_app_id": "1:540029186072:android:87a103dafc37b3e113d36d",
         "android_client_info": {
           "package_name": "com.nutrilens.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDummyApiKeyForNutriLensApp12345"
+          "current_key": "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0"
         }
       ],
       "services": {
