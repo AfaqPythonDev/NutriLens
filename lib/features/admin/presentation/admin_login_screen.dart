@@ -77,7 +77,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Container(
-            maxWidth: 420,
+            constraints: const BoxConstraints(maxWidth: 420),
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
               color: const Color(0xFF1E293B),

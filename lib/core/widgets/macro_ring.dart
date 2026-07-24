@@ -225,7 +225,7 @@ class _CalorieRingPainter extends CustomPainter {
 
     // Background track
     final trackPaint = Paint()
-      :color = AppColors.surface3
+      ..color = AppColors.surface3
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;

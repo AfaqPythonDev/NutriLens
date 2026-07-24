@@ -52,7 +52,7 @@ class _AdminSettingsPanelState extends State<AdminSettingsPanel> {
           const SizedBox(height: 24),
 
           Container(
-            maxWidth: 600,
+            constraints: const BoxConstraints(maxWidth: 600),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xFF1E293B),
