@@ -116,146 +116,155 @@ class AnalyticsView extends StatelessWidget {
           ),
           const SizedBox(height: 32),
 
-          // Analytics Charts Row
+          // Analytics Charts Layout
           LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth > 900;
-              return Flex(
-                direction: isWide ? Axis.horizontal : Axis.vertical,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: isWide ? 6 : 0,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Platform Activity Trend', style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 4),
-                            Text('Weekly meal logging & recognition queries', style: Theme.of(context).textTheme.bodyMedium),
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              height: 240,
-                              child: LineChart(
-                                LineChartData(
-                                  gridData: FlGridData(
-                                    show: true,
-                                    drawVerticalLine: false,
-                                    getDrawingHorizontalLine: (val) => FlLine(color: const Color(0x1AFFFFFF), strokeWidth: 1),
-                                  ),
-                                  titlesData: FlTitlesData(
-                                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    leftTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        reservedSize: 36,
-                                        getTitlesWidget: (v, _) => Text('${v.toInt()}', style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 11)),
-                                      ),
-                                    ),
-                                    bottomTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        getTitlesWidget: (v, _) {
-                                          const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-                                          final idx = v.toInt() % days.length;
-                                          return Text(days[idx], style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 11));
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  borderData: FlBorderData(show: false),
-                                  lineBarsData: [
-                                    LineChartBarData(
-                                      spots: const [
-                                        FlSpot(0, 120),
-                                        FlSpot(1, 240),
-                                        FlSpot(2, 180),
-                                        FlSpot(3, 390),
-                                        FlSpot(4, 310),
-                                        FlSpot(5, 480),
-                                        FlSpot(6, 560),
-                                      ],
-                                      isCurved: true,
-                                      color: AdminTheme.emerald,
-                                      barWidth: 3,
-                                      dotData: const FlDotData(show: false),
-                                      belowBarData: BarAreaData(
-                                        show: true,
-                                        color: AdminTheme.emerald.withOpacity(0.15),
-                                      ),
-                                    ),
-                                  ],
+
+              final chart1 = Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Platform Activity Trend', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text('Weekly meal logging & recognition queries', style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 240,
+                        child: LineChart(
+                          LineChartData(
+                            gridData: FlGridData(
+                              show: true,
+                              drawVerticalLine: false,
+                              getDrawingHorizontalLine: (val) => FlLine(color: const Color(0x1AFFFFFF), strokeWidth: 1),
+                            ),
+                            titlesData: FlTitlesData(
+                              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              leftTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 36,
+                                  getTitlesWidget: (v, _) => Text('${v.toInt()}', style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 11)),
+                                ),
+                              ),
+                              bottomTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  getTitlesWidget: (v, _) {
+                                    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                                    final idx = v.toInt() % days.length;
+                                    return Text(days[idx], style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 11));
+                                  },
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isWide) const SizedBox(width: 16) else const SizedBox(height: 16),
-                  Expanded(
-                    flex: isWide ? 4 : 0,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Macro Distribution Average', style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 4),
-                            Text('Logged daily macronutrient breakdown', style: Theme.of(context).textTheme.bodyMedium),
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              height: 240,
-                              child: BarChart(
-                                BarChartData(
-                                  gridData: const FlGridData(show: false),
-                                  borderData: FlBorderData(show: false),
-                                  titlesData: FlTitlesData(
-                                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    bottomTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        getTitlesWidget: (v, _) {
-                                          const labels = ['Protein', 'Carbs', 'Fat'];
-                                          if (v.toInt() < labels.length) {
-                                            return Text(labels[v.toInt()], style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 12));
-                                          }
-                                          return const Text('');
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  barGroups: [
-                                    BarChartGroupData(
-                                      x: 0,
-                                      barRods: [BarChartRodData(toY: 140, color: AdminTheme.emerald, width: 24, borderRadius: BorderRadius.circular(6))],
-                                    ),
-                                    BarChartGroupData(
-                                      x: 1,
-                                      barRods: [BarChartRodData(toY: 210, color: AdminTheme.warning, width: 24, borderRadius: BorderRadius.circular(6))],
-                                    ),
-                                    BarChartGroupData(
-                                      x: 2,
-                                      barRods: [BarChartRodData(toY: 65, color: AdminTheme.info, width: 24, borderRadius: BorderRadius.circular(6))],
-                                    ),
-                                  ],
+                            borderData: FlBorderData(show: false),
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: const [
+                                  FlSpot(0, 120),
+                                  FlSpot(1, 240),
+                                  FlSpot(2, 180),
+                                  FlSpot(3, 390),
+                                  FlSpot(4, 310),
+                                  FlSpot(5, 480),
+                                  FlSpot(6, 560),
+                                ],
+                                isCurved: true,
+                                color: AdminTheme.emerald,
+                                barWidth: 3,
+                                dotData: const FlDotData(show: false),
+                                belowBarData: BarAreaData(
+                                  show: true,
+                                  color: AdminTheme.emerald.withOpacity(0.15),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               );
+
+              final chart2 = Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Macro Distribution Average', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text('Logged daily macronutrient breakdown', style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 240,
+                        child: BarChart(
+                          BarChartData(
+                            gridData: const FlGridData(show: false),
+                            borderData: FlBorderData(show: false),
+                            titlesData: FlTitlesData(
+                              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              bottomTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  getTitlesWidget: (v, _) {
+                                    const labels = ['Protein', 'Carbs', 'Fat'];
+                                    if (v.toInt() < labels.length) {
+                                      return Text(labels[v.toInt()], style: const TextStyle(color: AdminTheme.textTertiary, fontSize: 12));
+                                    }
+                                    return const Text('');
+                                  },
+                                ),
+                              ),
+                            ),
+                            barGroups: [
+                              BarChartGroupData(
+                                x: 0,
+                                barRods: [BarChartRodData(toY: 140, color: AdminTheme.emerald, width: 24, borderRadius: BorderRadius.circular(6))],
+                              ),
+                              BarChartGroupData(
+                                x: 1,
+                                barRods: [BarChartRodData(toY: 210, color: AdminTheme.warning, width: 24, borderRadius: BorderRadius.circular(6))],
+                              ),
+                              BarChartGroupData(
+                                x: 2,
+                                barRods: [BarChartRodData(toY: 65, color: AdminTheme.info, width: 24, borderRadius: BorderRadius.circular(6))],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+
+              if (isWide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 6, child: chart1),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 4, child: chart2),
+                  ],
+                );
+              } else {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    chart1,
+                    const SizedBox(height: 16),
+                    chart2,
+                  ],
+                );
+              }
             },
           ),
         ],

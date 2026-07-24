@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
@@ -83,19 +82,5 @@ class _NutriLensAdminWebAppState extends State<NutriLensAdminWebApp> {
                   },
                 ),
     );
-  }
-}
-
-extension on AdminAuthService {
-  Future<String> fetchAdminRole(String uid) async {
-    try {
-      final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
-      if (doc.exists && doc.data() != null) {
-        final disabled = doc.data()?['disabled'] as bool? ?? false;
-        if (disabled) return 'user';
-        return doc.data()?['role'] as String? ?? 'user';
-      }
-    } catch (_) {}
-    return 'user';
   }
 }

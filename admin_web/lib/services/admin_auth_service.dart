@@ -53,6 +53,18 @@ class AdminAuthService {
     return credential;
   }
 
+  Future<String> fetchAdminRole(String uid) async {
+    try {
+      final doc = await _firestore.collection('users').doc(uid).get();
+      if (doc.exists && doc.data() != null) {
+        final disabled = doc.data()?['disabled'] as bool? ?? false;
+        if (disabled) return 'user';
+        return doc.data()?['role'] as String? ?? 'user';
+      }
+    } catch (_) {}
+    return 'user';
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
   }
