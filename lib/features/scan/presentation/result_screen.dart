@@ -12,7 +12,6 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/macro_bar.dart';
 import '../../../models/food_result.dart';
 import '../../../models/meal_entry.dart';
-import '../../../models/nutrition.dart';
 import '../../../services/firebase/firestore_repository.dart';
 
 class ResultScreen extends StatefulWidget {

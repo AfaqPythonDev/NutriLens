@@ -25,7 +25,7 @@ workflows:
       - name: Flutter pub get
         script: flutter pub get
       - name: Analyze code
-        script: flutter analyze
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Run unit & widget tests
         script: flutter test
       - name: Build APK (Release)

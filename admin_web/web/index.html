@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html>
-
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
@@ -22,17 +21,16 @@
     }
   </style>
 </head>
-
 <body>
   <script src="flutter.js" defer></script>
   <script>
-    window.addEventListener('load', function (ev) {
+    window.addEventListener('load', function(ev) {
       _flutter.loader.loadEntrypoint({
         serviceWorker: {
           serviceWorkerVersion: {{flutter_service_worker_version}},
         },
-        onEntrypointLoaded: function (engineInitializer) {
-          engineInitializer.initializeEngine().then(function (appRunner) {
+        onEntrypointLoaded: function(engineInitializer) {
+          engineInitializer.initializeEngine().then(function(appRunner) {
             appRunner.runApp();
           });
         }
@@ -40,5 +38,4 @@
     });
   </script>
 </body>
-
 </html>

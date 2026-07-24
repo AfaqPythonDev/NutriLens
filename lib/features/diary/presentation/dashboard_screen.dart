@@ -7,7 +7,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/email_verification_banner.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/macro_ring.dart';
