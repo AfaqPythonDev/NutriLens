@@ -118,9 +118,9 @@ class _UserManagementViewState extends State<UserManagementView> {
                     child: Center(
                       child: Column(
                         children: [
-                          Icon(LucideIcons.usersX, size: 48, color: AdminTheme.textTertiary),
-                          SizedBox(height: 12),
-                          Text('No users matching search query', style: TextStyle(color: AdminTheme.textSecondary, fontSize: 16)),
+                          const Icon(LucideIcons.users, size: 48, color: AdminTheme.textTertiary),
+                          const SizedBox(height: 12),
+                          const Text('No users matching search query', style: TextStyle(color: AdminTheme.textSecondary, fontSize: 16)),
                         ],
                       ),
                     ),
