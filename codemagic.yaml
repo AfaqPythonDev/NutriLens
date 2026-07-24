@@ -4,6 +4,8 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
+      groups:
+        - nutrilens_secrets
       flutter: stable
       vars:
         PACKAGE_NAME: "com.nutrilens.app"
@@ -59,6 +61,8 @@ workflows:
     max_build_duration: 45
     instance_type: mac_mini_m2
     environment:
+      groups:
+        - nutrilens_secrets
       vars:
         FIREBASE_PROJECT: "nutrilens-c590d"
       flutter: stable
