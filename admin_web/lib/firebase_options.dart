@@ -17,7 +17,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: "AIzaSyDummyWebKeyForNutriLensAdmin",
+    apiKey: "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0",
     appId: "1:540029186072:web:87a103dafc37b3e113d36d",
     messagingSenderId: "540029186072",
     projectId: "nutrilens-c590d",
@@ -26,7 +26,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: "AIzaSyDummyAndroidKeyForNutriLensAdmin",
+    apiKey: "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0",
     appId: "1:540029186072:android:87a103dafc37b3e113d36d",
     messagingSenderId: "540029186072",
     projectId: "nutrilens-c590d",
@@ -34,7 +34,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: "AIzaSyDummyIosKeyForNutriLensAdmin",
+    apiKey: "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0",
     appId: "1:540029186072:ios:87a103dafc37b3e113d36d",
     messagingSenderId: "540029186072",
     projectId: "nutrilens-c590d",
