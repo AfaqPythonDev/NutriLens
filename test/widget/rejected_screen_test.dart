@@ -13,9 +13,9 @@ void main() {
       ),
     );
 
-    expect(find.text('No Food Detected'), findsOneWidget);
+    expect(find.text("That Doesn't Look Like Food"), findsOneWidget);
     expect(find.text(testReason), findsOneWidget);
-    expect(find.text('Retake Photo'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
     expect(find.text('Search Manually'), findsOneWidget);
   });
 }
