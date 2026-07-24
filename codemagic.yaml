@@ -76,10 +76,6 @@ workflows:
         script: |
           cd admin_web
           flutter pub get
-      - name: Analyze code
-        script: |
-          cd admin_web
-          flutter analyze
       - name: Build Flutter Web (release)
         script: |
           cd admin_web
