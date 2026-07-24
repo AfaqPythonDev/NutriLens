@@ -179,19 +179,14 @@ class AuthRepository {
   /// Google Sign-In with users/{uid} doc sync
   Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
-      GoogleSignInAccount? googleUser;
-      
-      try {
-        final googleSignIn = GoogleSignIn();
-        googleUser = await googleSignIn.signIn();
-      } catch (_) {
-        final googleSignIn = GoogleSignIn(
-          serverClientId: serverClientId ??
-              '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
-        );
-        googleUser = await googleSignIn.signIn();
-      }
+      final webClientId = serverClientId ??
+          '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com';
 
+      final googleSignIn = GoogleSignIn(
+        serverClientId: webClientId,
+      );
+
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
       if (googleUser == null) return null;
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
