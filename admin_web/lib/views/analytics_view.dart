@@ -122,7 +122,7 @@ class AnalyticsView extends StatelessWidget {
               final isWide = constraints.maxWidth > 900;
               return Flex(
                 direction: isWide ? Axis.horizontal : Axis.vertical,
-                crossAxisCrossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     flex: isWide ? 6 : 0,
