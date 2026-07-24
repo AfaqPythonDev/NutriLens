@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "540029186072-mdphnl20hljvbfg93aut7sa4ctbqlgt8.apps.googleusercontent.com",
+          "client_id": "540029186072-ku6po5e6dce4nmb1kd225dh4n370uahv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.nutrilens.app",
-            "certificate_hash": "d33300f9a3f0b4b6198f6288f76f05d95e4c8461"
+            "certificate_hash": "c87c28875eea51fd9493b91e920e10cb4eadbe43"
           }
         },
         {
