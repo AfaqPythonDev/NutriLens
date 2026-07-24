@@ -53,3 +53,44 @@ workflows:
         notify:
           success: true
           failure: true
+
+  admin-web-build:
+    name: NutriLens Admin Web Build & Deploy
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      vars:
+        FIREBASE_PROJECT_ID: "nutrilens-c590d"
+    scripts:
+      - name: Set up google-services.json
+        script: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            if echo "$GOOGLE_SERVICES_JSON" | grep -q '^{'; then
+              echo "$GOOGLE_SERVICES_JSON" > $CM_BUILD_DIR/android/app/google-services.json
+            else
+              echo "$GOOGLE_SERVICES_JSON" | base64 --decode > $CM_BUILD_DIR/android/app/google-services.json
+            fi
+          fi
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Build Flutter Web Admin Panel
+        script: |
+          flutter build web -t lib/admin_main.dart --release \
+            --dart-define="GEMINI_API_KEY=$GEMINI_API_KEY"
+      - name: Deploy to Firebase Hosting
+        script: |
+          if [ -n "$FIREBASE_TOKEN" ]; then
+            npx firebase-tools deploy --only hosting --token "$FIREBASE_TOKEN" --project "$FIREBASE_PROJECT_ID"
+          else
+            echo "Notice: FIREBASE_TOKEN environment variable not set. Skipping automated deploy."
+          fi
+    artifacts:
+      - build/web/**
+    publishing:
+      email:
+        recipients:
+          - dev@nutrilens.app
+        notify:
+          success: true
+          failure: true

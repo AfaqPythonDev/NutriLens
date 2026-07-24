@@ -1,11 +1,18 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/errors/failures.dart';
+import '../../models/user_model.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
 
-  AuthRepository({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthRepository({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance;
 
   User? get currentUser {
     try {
@@ -27,53 +34,108 @@ class AuthRepository {
     }
   }
 
-  /// Sign in with email & password
+  /// Sign in with email & password and check account status
   Future<UserCredential?> signInWithEmail(String email, String password) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+
+      final uid = credential.user?.uid ?? _auth.currentUser?.uid;
+      if (uid != null) {
+        final doc = await _firestore.collection('users').doc(uid).get();
+        if (doc.exists && doc.data() != null) {
+          final disabled = doc.data()?['disabled'] as bool? ?? false;
+          if (disabled) {
+            await signOut();
+            throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
+          }
+        }
+      }
+      return credential;
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(e.message ?? 'Authentication failed', code: e.code);
+      final message = switch (e.code) {
+        'wrong-password' || 'invalid-credential' => 'Incorrect password or email.',
+        'user-not-found' => 'No account found with this email.',
+        'user-disabled' => 'This account has been disabled.',
+        'network-request-failed' => 'Network error. Please check your internet connection.',
+        'too-many-requests' => 'Too many failed login attempts. Please try again later.',
+        _ => e.message ?? 'Authentication failed',
+      };
+      throw AuthFailure(message, code: e.code);
     } catch (e) {
-      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
+      if (e is AuthFailure) rethrow;
       if (_auth.currentUser != null) {
-        return null; // Successfully logged in despite response parsing error
+        return null;
       }
       throw AuthFailure(e.toString());
     }
   }
 
-  /// Register with email & password
-  Future<UserCredential?> registerWithEmail(String email, String password) async {
+  /// Register with email, full name, and password
+  Future<UserCredential?> registerWithEmail({
+    required String email,
+    required String password,
+    required String fullName,
+  }) async {
     try {
-      return await _auth.createUserWithEmailAndPassword(
+      final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+
+      final user = credential.user ?? _auth.currentUser;
+      if (user != null) {
+        // Send email verification
+        try {
+          await user.sendEmailVerification();
+        } catch (_) {}
+
+        // Create users/{uid} document in Firestore with role: "user"
+        final userModel = UserModel(
+          uid: user.uid,
+          email: user.email ?? email.trim(),
+          fullName: fullName.trim().isEmpty ? 'Gym Member' : fullName.trim(),
+          role: 'user', // ALWAYS default role: "user"
+          disabled: false,
+          createdAt: DateTime.now(),
+          emailVerified: user.emailVerified,
+        );
+
+        await _firestore.collection('users').doc(user.uid).set(
+              userModel.toJson(),
+              SetOptions(merge: true),
+            );
+      }
+
+      return credential;
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(e.message ?? 'Registration failed', code: e.code);
+      final message = switch (e.code) {
+        'email-already-in-use' => 'An account already exists with this email address.',
+        'invalid-email' => 'Please enter a valid email address.',
+        'weak-password' => 'Password should be at least 6 characters long.',
+        'network-request-failed' => 'Network error. Please check your connection.',
+        _ => e.message ?? 'Registration failed',
+      };
+      throw AuthFailure(message, code: e.code);
     } catch (e) {
-      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
       if (_auth.currentUser != null) {
-        return null; // User successfully created & logged in despite response parsing error
+        return null;
       }
       throw AuthFailure(e.toString());
     }
   }
 
-  /// Google Sign-In with fallback mechanisms
+  /// Google Sign-In with user document setup
   Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
       GoogleSignInAccount? googleUser;
       
-      // Attempt 1: Standard GoogleSignIn using native default_web_client_id from google-services.json
       try {
         final googleSignIn = GoogleSignIn();
         googleUser = await googleSignIn.signIn();
       } catch (_) {
-        // Attempt 2: Explicit serverClientId fallback
         final googleSignIn = GoogleSignIn(
           serverClientId: serverClientId ??
               '540029186072-smliudbkbmb18ivloufblm6d078am3b0.apps.googleusercontent.com',
@@ -81,7 +143,7 @@ class AuthRepository {
         googleUser = await googleSignIn.signIn();
       }
 
-      if (googleUser == null) return null; // User canceled sign-in
+      if (googleUser == null) return null;
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final OAuthCredential credential = GoogleAuthProvider.credential(
@@ -89,20 +151,106 @@ class AuthRepository {
         idToken: googleAuth.idToken,
       );
 
-      return await _auth.signInWithCredential(credential);
+      final userCredential = await _auth.signInWithCredential(credential);
+      final user = userCredential.user ?? _auth.currentUser;
+
+      if (user != null) {
+        final docRef = _firestore.collection('users').doc(user.uid);
+        final doc = await docRef.get();
+
+        if (doc.exists && (doc.data()?['disabled'] as bool? ?? false)) {
+          await signOut();
+          throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
+        }
+
+        if (!doc.exists) {
+          final userModel = UserModel(
+            uid: user.uid,
+            email: user.email ?? '',
+            fullName: user.displayName ?? googleUser.displayName ?? 'Gym Member',
+            role: 'user',
+            disabled: false,
+            createdAt: DateTime.now(),
+            emailVerified: user.emailVerified,
+          );
+          await docRef.set(userModel.toJson(), SetOptions(merge: true));
+        }
+      }
+
+      return userCredential;
     } catch (e) {
-      // Safety net for firebase_auth Pigeon type-cast bug (PigeonUserDetails)
+      if (e is AuthFailure) rethrow;
       if (_auth.currentUser != null) {
         return null;
       }
       final errorMsg = e.toString();
       if (errorMsg.contains('ApiException: 10') || errorMsg.contains('10:')) {
         throw AuthFailure(
-          'Google Sign-In Error (ApiException 10).\n\nPossible Causes:\n1. If testing a Codemagic APK: Update GOOGLE_SERVICES_JSON variable in Codemagic settings.\n2. If testing locally: Run "flutter clean && flutter run".\n3. Ensure "Support Email" is set under Firebase Console -> Project Settings.\n\nRaw error: $errorMsg',
+          'Google Sign-In Error (ApiException 10).\nCheck google-services.json & Firebase SHA-1 configuration.',
           code: 'GOOGLE_SIGN_IN_NOT_CONFIGURED',
         );
       }
       throw AuthFailure('Google sign-in failed: $errorMsg');
+    }
+  }
+
+  /// Send password reset email
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      final message = switch (e.code) {
+        'user-not-found' => 'No user account found with this email.',
+        'invalid-email' => 'Please enter a valid email address.',
+        _ => e.message ?? 'Failed to send password reset email.',
+      };
+      throw AuthFailure(message, code: e.code);
+    } catch (e) {
+      throw AuthFailure(e.toString());
+    }
+  }
+
+  /// Send email verification to current user
+  Future<void> sendEmailVerification() async {
+    try {
+      final user = _auth.currentUser;
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+      }
+    } catch (e) {
+      throw AuthFailure('Failed to send verification email.');
+    }
+  }
+
+  /// Fetch user role ('user' | 'admin')
+  Future<String> fetchUserRole(String uid) async {
+    try {
+      final doc = await _firestore.collection('users').doc(uid).get();
+      if (doc.exists && doc.data() != null) {
+        return doc.data()?['role'] as String? ?? 'user';
+      }
+    } catch (_) {}
+    return 'user';
+  }
+
+  /// Delete Account (removes Firestore user data + Auth user)
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final uid = user.uid;
+
+    try {
+      // 1. Delete user document from Firestore
+      await _firestore.collection('users').doc(uid).delete();
+      // 2. Delete user account from Firebase Auth
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        throw AuthFailure('Re-authentication required. Please sign out and sign in again before deleting your account.');
+      }
+      throw AuthFailure(e.message ?? 'Failed to delete account.');
+    } catch (e) {
+      throw AuthFailure('Account deletion failed: ${e.toString()}');
     }
   }
 

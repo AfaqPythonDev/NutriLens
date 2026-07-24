@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../admin_main.dart';
 import '../../core/theme/colors.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/barcode/presentation/barcode_scanner_screen.dart';
@@ -36,6 +37,11 @@ class AppRouter {
         final isGuest = await localStore.isGuestMode();
         final allowedIn = (user != null) || isGuest;
         final isAuthRoute = state.uri.path == '/auth';
+        final isAdminRoute = state.uri.path == '/admin';
+
+        if (isAdminRoute) {
+          return null; // Admin route manages its own auth and role verification
+        }
 
         if (!allowedIn && !isAuthRoute) {
           return '/auth';
@@ -112,6 +118,10 @@ class AppRouter {
         GoRoute(
           path: '/search',
           builder: (context, state) => const ManualSearchScreen(),
+        ),
+        GoRoute(
+          path: '/admin',
+          builder: (context, state) => const AdminRootView(),
         ),
       ],
     );

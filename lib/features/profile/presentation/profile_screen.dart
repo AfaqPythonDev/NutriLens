@@ -23,6 +23,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _isEditing = false;
   bool _geminiKeyConfigured = false;
   bool _isSaving = false;
+  bool _isDeleting = false;
 
   // Form Controllers
   late TextEditingController _nameController;
@@ -36,8 +37,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late String _goal;
 
   // Unit Toggles
-  bool _useImperialWeight = false; // true = lbs, false = kg
-  bool _useImperialHeight = false; // true = ft/in, false = cm
+  bool _useImperialWeight = false;
+  bool _useImperialHeight = false;
 
   // Form Validation Errors
   String? _nameError;
@@ -114,20 +115,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     bool isValid = true;
     _clearErrors();
 
-    // Name Validation
     if (_nameController.text.trim().isEmpty) {
       _nameError = 'Name cannot be empty';
       isValid = false;
     }
 
-    // Age Validation (13 - 100)
     final age = int.tryParse(_ageController.text.trim());
     if (age == null || age < 13 || age > 100) {
       _ageError = 'Age must be between 13 and 100 years';
       isValid = false;
     }
 
-    // Height Validation (100 - 250 cm)
     final heightVal = double.tryParse(_heightController.text.trim());
     if (heightVal == null) {
       _heightError = 'Enter a valid height';
@@ -142,7 +140,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     }
 
-    // Weight Validation (30 - 300 kg)
     final weightVal = double.tryParse(_weightController.text.trim());
     if (weightVal == null) {
       _weightError = 'Enter a valid weight';
@@ -174,7 +171,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final double weightKg = _useImperialWeight ? (rawWeight / 2.20462) : rawWeight;
       final int age = int.parse(_ageController.text.trim());
 
-      // Call Riverpod notifier to recalculate targets with Mifflin-St Jeor & persist
       await ref.read(userProfileProvider.notifier).updateProfile(
             name: _nameController.text.trim(),
             gender: _gender,
@@ -282,6 +278,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  Future<void> _confirmDeleteAccount() async {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(LucideIcons.trash2, color: AppColors.error),
+            SizedBox(width: 10),
+            Text('Delete Account?'),
+          ],
+        ),
+        content: const Text(
+          'This action is irreversible. All your Firestore user data, custom profile settings, and account credentials will be permanently removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              setState(() => _isDeleting = true);
+              try {
+                await _authRepo.deleteAccount();
+                await LocalStorageService().setGuestMode(false);
+                if (mounted) {
+                  context.go('/auth');
+                }
+              } catch (e) {
+                if (mounted) {
+                  setState(() => _isDeleting = false);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e.toString().replaceAll('AuthFailure: ', ''))),
+                  );
+                }
+              }
+            },
+            child: const Text('Permanently Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _signOut() async {
     await LocalStorageService().setGuestMode(false);
     await _authRepo.signOut();
@@ -293,6 +336,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider);
+    final user = _authRepo.currentUser;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
@@ -317,7 +361,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Card with User info
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -339,13 +382,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _authRepo.currentUser?.email ?? 'Guest Mode',
+                              user?.email ?? 'Guest Mode',
                               style: AppTypography.caption(textSecondary),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              '${profile.weightKg.round()} kg • ${profile.heightCm.round()} cm • ${profile.age} yrs',
-                              style: AppTypography.caption(AppColors.primary),
+                            Row(
+                              children: [
+                                Icon(
+                                  user?.emailVerified == true ? LucideIcons.checkCircle : LucideIcons.helpCircle,
+                                  size: 14,
+                                  color: user?.emailVerified == true ? AppColors.success : Colors.amber,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  user == null
+                                      ? 'Local Guest'
+                                      : user.emailVerified
+                                          ? 'Verified Account'
+                                          : 'Email Unverified',
+                                  style: AppTypography.caption(
+                                    user?.emailVerified == true ? AppColors.success : Colors.amber,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -356,7 +415,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Edit Form Card (When Editing) or Daily Macro Targets (When Viewing)
               if (_isEditing) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -377,7 +435,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Full Name Field
                         TextField(
                           controller: _nameController,
                           style: AppTypography.body(textPrimary),
@@ -389,7 +446,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Gender Selection
                         Text('Gender', style: AppTypography.bodyBold(textPrimary)),
                         const SizedBox(height: 8),
                         Row(
@@ -415,7 +471,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Age Field
                         TextField(
                           controller: _ageController,
                           keyboardType: TextInputType.number,
@@ -428,7 +483,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Height Field with Unit Toggle (cm / ft)
                         Row(
                           children: [
                             Expanded(
@@ -462,16 +516,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   });
                                 }
                               },
-                              children: const [
-                                Text('cm'),
-                                Text('ft'),
-                              ],
+                              children: const [Text('cm'), Text('ft')],
                             ),
                           ],
                         ),
                         const SizedBox(height: 16),
 
-                        // Weight Field with Unit Toggle (kg / lbs)
                         Row(
                           children: [
                             Expanded(
@@ -505,16 +555,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   });
                                 }
                               },
-                              children: const [
-                                Text('kg'),
-                                Text('lbs'),
-                              ],
+                              children: const [Text('kg'), Text('lbs')],
                             ),
                           ],
                         ),
                         const SizedBox(height: 20),
 
-                        // Activity Level Selection
                         Text('Activity Level', style: AppTypography.bodyBold(textPrimary)),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
@@ -536,7 +582,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Goal Selection
                         Text('Fitness Goal', style: AppTypography.bodyBold(textPrimary)),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
@@ -556,7 +601,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 24),
 
-                        // Save & Cancel Buttons
                         CustomButton(
                           text: 'Save & Recalculate Targets',
                           icon: LucideIcons.save,
@@ -569,7 +613,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
               ] else ...[
-                // Daily Target Breakdown Card
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -602,7 +645,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Fitness Goal Display Options
                 Text('Primary Fitness Goal', style: AppTypography.h2(textPrimary)),
                 const SizedBox(height: 12),
 
@@ -613,7 +655,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 24),
               ],
 
-              // AI & API Configuration Card
               Text('AI & Recognition Config', style: AppTypography.h2(textPrimary)),
               const SizedBox(height: 12),
 
@@ -631,13 +672,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 32),
 
-              // Account Actions
               CustomButton(
                 text: _authRepo.isGuest ? 'Sign In / Register Account' : 'Sign Out',
                 icon: _authRepo.isGuest ? LucideIcons.logIn : LucideIcons.logOut,
                 variant: ButtonVariant.outline,
                 onPressed: _signOut,
               ),
+              const SizedBox(height: 16),
+
+              if (!_authRepo.isGuest)
+                CustomButton(
+                  text: 'Delete Account',
+                  icon: LucideIcons.trash2,
+                  variant: ButtonVariant.outline,
+                  isLoading: _isDeleting,
+                  onPressed: _confirmDeleteAccount,
+                ),
               const SizedBox(height: 24),
 
               Center(
