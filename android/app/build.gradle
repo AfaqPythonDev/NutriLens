@@ -50,11 +50,23 @@ android {
         multiDexEnabled true
     }
 
+    signingConfigs {
+        release {
+            storeFile file('upload-keystore.jks')
+            storePassword 'nutrilens123'
+            keyAlias 'nutrilens'
+            keyPassword 'nutrilens123'
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled false
             shrinkResources false
+        }
+        debug {
+            signingConfig signingConfigs.release
         }
     }
 }
