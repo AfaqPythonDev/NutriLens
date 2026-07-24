@@ -61,7 +61,7 @@ class AuthRepository {
 
         if (disabledToUse) {
           await signOut();
-          throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
+          throw const AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
         }
       }
 
@@ -93,7 +93,6 @@ class AuthRepository {
       await docRef.set(userData, SetOptions(merge: true));
     } catch (e) {
       final errorMsg = 'Firestore user doc write error [users/${user.uid}]: $e';
-      print(errorMsg);
       debugPrint(errorMsg);
 
       if (e is AuthFailure) {
@@ -213,7 +212,7 @@ class AuthRepository {
       }
       final errorMsg = e.toString();
       if (errorMsg.contains('ApiException: 10') || errorMsg.contains('10:')) {
-        throw AuthFailure(
+        throw const AuthFailure(
           'Google Sign-In Error (ApiException 10).\nCheck google-services.json & Firebase SHA-1 configuration.',
           code: 'GOOGLE_SIGN_IN_NOT_CONFIGURED',
         );
@@ -246,7 +245,7 @@ class AuthRepository {
         await user.sendEmailVerification();
       }
     } catch (e) {
-      throw AuthFailure('Failed to send verification email.');
+      throw const AuthFailure('Failed to send verification email.');
     }
   }
 
@@ -272,7 +271,7 @@ class AuthRepository {
       await user.delete();
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
-        throw AuthFailure('Re-authentication required. Please sign out and sign in again before deleting your account.');
+        throw const AuthFailure('Re-authentication required. Please sign out and sign in again before deleting your account.');
       }
       throw AuthFailure(e.message ?? 'Failed to delete account.');
     } catch (e) {

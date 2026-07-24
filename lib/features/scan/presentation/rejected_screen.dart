@@ -27,9 +27,9 @@ class RejectedScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: AppColors.calories.withOpacity(0.15),
+                  color: AppColors.calories.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.calories.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.calories.withValues(alpha: 0.3)),
                 ),
                 child: const Icon(
                   LucideIcons.utensilsCrossed,

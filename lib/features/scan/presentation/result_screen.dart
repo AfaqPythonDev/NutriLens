@@ -136,9 +136,9 @@ class _ResultScreenState extends State<ResultScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Row(
-              children: const [
+              children: [
                 Icon(LucideIcons.checkCircle2, color: AppColors.emerald),
                 SizedBox(width: 12),
                 Text('Meal logged to diary! ✓'),

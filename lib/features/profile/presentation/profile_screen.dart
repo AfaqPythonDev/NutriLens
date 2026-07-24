@@ -259,9 +259,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               final key = controller.text.trim();
               await Env.setGeminiApiKey(key);
               final hasKey = await Env.hasGeminiApiKey();
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+              }
               if (mounted) {
                 setState(() => _geminiKeyConfigured = hasKey);
-                Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(hasKey ? 'Gemini API key saved successfully!' : 'API key cleared.'),
@@ -361,10 +363,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               AppCard.elevated(
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       radius: 32,
                       backgroundColor: AppColors.emeraldTint,
-                      child: const Icon(LucideIcons.user, size: 32, color: AppColors.emerald),
+                      child: Icon(LucideIcons.user, size: 32, color: AppColors.emerald),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -556,7 +558,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Text('Activity Level', style: AppTypography.bodyBold(AppColors.textPrimary)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
-                        value: _activityLevel,
+                        initialValue: _activityLevel,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           prefixIcon: const Icon(LucideIcons.activity),
@@ -577,7 +579,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Text('Fitness Goal', style: AppTypography.bodyBold(AppColors.textPrimary)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
-                        value: _goal,
+                        initialValue: _goal,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           prefixIcon: const Icon(LucideIcons.target),

@@ -58,22 +58,22 @@ Rules:
     final mimeType = _mimeTypeForPath(imageFile.path);
 
     final requestBody = {
-      "contents": [
+      'contents': [
         {
-          "parts": [
-            {"text": _kPrompt},
+          'parts': [
+            {'text': _kPrompt},
             {
-              "inline_data": {
-                "mime_type": mimeType,
-                "data": base64Image
+              'inline_data': {
+                'mime_type': mimeType,
+                'data': base64Image
               }
             }
           ]
         }
       ],
-      "generationConfig": {
-        "response_mime_type": "application/json",
-        "temperature": 0.2
+      'generationConfig': {
+        'response_mime_type': 'application/json',
+        'temperature': 0.2
       }
     };
 

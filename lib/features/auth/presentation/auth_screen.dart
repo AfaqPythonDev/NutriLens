@@ -80,6 +80,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
       if (mounted) {
         final isOnboarded = await _localStore.isOnboarded();
+        if (!mounted) return;
         context.go(isOnboarded ? '/home' : '/onboarding');
       }
     } catch (e) {
@@ -105,6 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
         await _localStore.setGuestMode(false);
         await _firestoreRepo.migrateGuestDataToUser(user.uid);
         final isOnboarded = await _localStore.isOnboarded();
+        if (!mounted) return;
         context.go(isOnboarded ? '/home' : '/onboarding');
       }
     } catch (e) {
@@ -205,10 +207,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _skipAsGuest() async {
     await _localStore.setGuestMode(true);
-    if (mounted) {
-      final isOnboarded = await _localStore.isOnboarded();
-      context.go(isOnboarded ? '/home' : '/onboarding');
-    }
+    if (!mounted) return;
+    final isOnboarded = await _localStore.isOnboarded();
+    if (!mounted) return;
+    context.go(isOnboarded ? '/home' : '/onboarding');
   }
 
   @override
@@ -264,9 +266,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.12),
+                    color: AppColors.error.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [

@@ -16,8 +16,8 @@ class UsdaService {
     final cleanQuery = query.trim();
     if (cleanQuery.isEmpty) return [];
 
-    final apiKey = Env.usdaApiKey;
-    final url = 'https://api.nal.usda.gov/fdc/v1/foods/search';
+    const apiKey = Env.usdaApiKey;
+    const url = 'https://api.nal.usda.gov/fdc/v1/foods/search';
 
     try {
       final response = await _dioClient.dio.get(

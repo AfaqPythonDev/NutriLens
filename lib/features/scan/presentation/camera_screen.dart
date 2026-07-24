@@ -22,7 +22,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   bool _isInitializing = true;
   bool _hasPermission = true;
   bool _isFlashOn = false;
-  int _selectedCameraIndex = 0;
+  final int _selectedCameraIndex = 0;
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -93,9 +93,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         context.push('/analyzing', extra: File(photo.path));
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to capture photo: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to capture photo: $e')),
+        );
+      }
     }
   }
 
@@ -106,9 +108,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         context.push('/analyzing', extra: File(image.path));
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gallery selection error: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gallery selection error: $e')),
+        );
+      }
     }
   }
 
@@ -176,7 +180,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                       height: 280,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.emerald.withOpacity(0.8), width: 2),
+                        border: Border.all(color: AppColors.emerald.withValues(alpha: 0.8), width: 2),
                         boxShadow: AppColors.shadowGlow,
                       ),
                       child: Stack(
@@ -201,7 +205,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
+                        color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: AppColors.borderSubtle),
                       ),

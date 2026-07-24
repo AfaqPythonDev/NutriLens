@@ -137,7 +137,7 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                           child: Container(
-                            color: Colors.black.withOpacity(0.4),
+                            color: Colors.black.withValues(alpha: 0.4),
                           ),
                         ),
                       ),
@@ -167,9 +167,9 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
               const SkeletonLoader(width: 200, height: 20, borderRadius: 8),
               const SizedBox(height: 28),
 
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: const [
+                children: [
                   SkeletonLoader(width: 90, height: 60, borderRadius: 16),
                   SkeletonLoader(width: 90, height: 60, borderRadius: 16),
                   SkeletonLoader(width: 90, height: 60, borderRadius: 16),

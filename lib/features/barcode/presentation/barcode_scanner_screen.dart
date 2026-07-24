@@ -225,14 +225,16 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                           right: 0,
                           child: Container(
                             height: 3,
-                            color: AppColors.emeraldBright,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.emeraldBright.withOpacity(0.8),
-                                blurRadius: 10,
-                                spreadRadius: 2,
-                              ),
-                            ],
+                            decoration: BoxDecoration(
+                              color: AppColors.emeraldBright,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.emeraldBright.withValues(alpha: 0.8),
+                                  blurRadius: 10,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
                           )
                               .animate(onPlay: (c) => c.repeat(reverse: true))
                               .slideY(begin: 0, end: 75, duration: 1800.ms),

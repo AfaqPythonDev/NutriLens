@@ -140,10 +140,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
           Expanded(
             child: _isLoading
-                ? Padding(
-                    padding: const EdgeInsets.all(20.0),
+                ? const Padding(
+                    padding: EdgeInsets.all(20.0),
                     child: Column(
-                      children: const [
+                      children: [
                         SkeletonLoader(width: double.infinity, height: 220, borderRadius: 20),
                         SizedBox(height: 24),
                         SkeletonLoader(width: double.infinity, height: 100, borderRadius: 20),
@@ -168,7 +168,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.emeraldTint,
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: AppColors.emerald.withOpacity(0.3)),
+                                  border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
                                 ),
                                 child: Row(
                                   children: [
@@ -231,7 +231,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     padding: const EdgeInsets.only(right: 20),
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
-                                      color: AppColors.error.withOpacity(0.2),
+                                      color: AppColors.error.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: const Icon(LucideIcons.trash2, color: AppColors.error),
