@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../services/nutrition/open_food_facts_service.dart';
 
@@ -52,80 +54,79 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       appBar: AppBar(
         title: const Text('Barcode Scanner'),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(left: 24, right: 24, top: 20, bottom: 90),
           child: Column(
             children: [
-              const SizedBox(height: 20),
-              // Target Frame Graphic Container
+              const SizedBox(height: 12),
+
+              // Scanner Frame Graphic Container with Glow
               Container(
                 height: 220,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                  color: AppColors.surface1,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.primary, width: 2),
+                  border: Border.all(color: AppColors.emerald, width: 2),
+                  boxShadow: AppColors.shadowGlow,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    const Icon(LucideIcons.scanLine, size: 64, color: AppColors.primary),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Position barcode within frame',
-                      style: AppTypography.body(textSecondary),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(LucideIcons.scanLine, size: 64, color: AppColors.emerald)
+                            .animate(onPlay: (c) => c.repeat(reverse: true))
+                            .scale(begin: const Offset(1, 1), end: const Offset(1.08, 1.08), duration: 1000.ms),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Position barcode within frame',
+                          style: AppTypography.body(AppColors.textSecondary),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 32),
 
-              // Manual Barcode Code Entry Input
               Text(
                 'Enter Barcode (EAN / UPC)',
-                style: AppTypography.h2(textPrimary),
+                style: AppTypography.h2(AppColors.textPrimary),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-              TextField(
+              AppTextField(
                 controller: _barcodeController,
+                labelText: 'e.g. 737628064502',
+                prefixIcon: LucideIcons.scanLine,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: 'e.g. 737628064502',
-                  prefixIcon: const Icon(LucideIcons.scanLine),
-                  suffixIcon: IconButton(
-                    icon: const Icon(LucideIcons.arrowRight, color: AppColors.primary),
-                    onPressed: () => _processBarcode(_barcodeController.text),
-                  ),
+                suffixIcon: IconButton(
+                  icon: const Icon(LucideIcons.arrowRight, color: AppColors.emerald),
+                  onPressed: () => _processBarcode(_barcodeController.text),
                 ),
-                onSubmitted: _processBarcode,
               ),
               const SizedBox(height: 20),
 
-              CustomButton(
+              PrimaryButton(
                 text: 'Lookup Product',
                 icon: LucideIcons.search,
                 isLoading: _isLoading,
                 onPressed: () => _processBarcode(_barcodeController.text),
               ),
 
-              const Spacer(),
+              const SizedBox(height: 32),
 
-              TextButton(
+              GhostButton(
+                text: "Can't scan barcode? Search database",
                 onPressed: () => context.pushReplacement('/search'),
-                child: Text(
-                  "Can't scan barcode? Search database",
-                  style: AppTypography.label(textSecondary),
-                ),
               ),
             ],
           ),

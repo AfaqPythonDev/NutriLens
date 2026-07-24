@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/shimmer_loader.dart';
 import '../../../models/food_result.dart';
 import '../../../services/nutrition/usda_service.dart';
 
@@ -71,72 +75,86 @@ class _ManualSearchScreenState extends State<ManualSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       appBar: AppBar(
         title: const Text('Search Food Database'),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Search Input Header
             Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: TextField(
+              padding: const EdgeInsets.all(20.0),
+              child: AppTextField(
                 controller: _searchController,
-                autofocus: true,
+                labelText: 'Search food (e.g. Chicken Breast, Rice)',
+                prefixIcon: LucideIcons.search,
                 onChanged: _onSearchChanged,
-                onSubmitted: _performSearch,
-                decoration: InputDecoration(
-                  hintText: 'Search food (e.g. Chicken Breast, Rice, Oatmeal)',
-                  prefixIcon: const Icon(LucideIcons.search),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(LucideIcons.x),
-                          onPressed: () {
-                            _searchController.clear();
-                            _performSearch('');
-                          },
-                        )
-                      : null,
-                ),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(LucideIcons.x, color: AppColors.textTertiary),
+                        onPressed: () {
+                          _searchController.clear();
+                          _performSearch('');
+                        },
+                      )
+                    : null,
               ),
             ),
 
-            // Search Results List / Empty / Loader
             Expanded(
               child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                  ? ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: 6,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (_, __) => const SkeletonLoader(width: double.infinity, height: 72, borderRadius: 20),
                     )
                   : _searchResults.isNotEmpty
-                      ? ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      ? ListView.builder(
+                          padding: const EdgeInsets.only(left: 20, right: 20, bottom: 90),
                           itemCount: _searchResults.length,
-                          separatorBuilder: (context, index) => const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final food = _searchResults[index];
-                            return ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              leading: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primarySoft,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(LucideIcons.utensils, color: AppColors.primary),
-                              ),
-                              title: Text(food.name, style: AppTypography.bodyBold(textPrimary)),
-                              subtitle: Text(
-                                '${food.category} • ${food.nutrition.calories.toInt()} kcal per 100g',
-                                style: AppTypography.caption(textSecondary),
-                              ),
-                              trailing: const Icon(LucideIcons.chevronRight, size: 20),
+                            return AppCard(
+                              margin: const EdgeInsets.only(bottom: 12),
                               onTap: () => context.push('/result', extra: food),
-                            );
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldTint,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: const Icon(LucideIcons.utensils, color: AppColors.emerald, size: 22),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          food.name,
+                                          style: AppTypography.bodyBold(AppColors.textPrimary),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${food.category} • ${food.nutrition.calories.toInt()} kcal per 100g',
+                                          style: AppTypography.caption(AppColors.textSecondary),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'P: ${food.nutrition.protein.toInt()}g • C: ${food.nutrition.carbs.toInt()}g • F: ${food.nutrition.fat.toInt()}g',
+                                          style: AppTypography.micro(AppColors.textTertiary),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(LucideIcons.chevronRight, size: 20, color: AppColors.textTertiary),
+                                ],
+                              ),
+                            ).animate().fadeIn(duration: 200.ms, delay: (index * 30).ms);
                           },
                         )
                       : _hasSearched

@@ -1,67 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 import '../theme/colors.dart';
 
-class ShimmerSkeleton extends StatefulWidget {
+class SkeletonLoader extends StatelessWidget {
   final double width;
   final double height;
   final double borderRadius;
 
-  const ShimmerSkeleton({
+  const SkeletonLoader({
     super.key,
     required this.width,
     required this.height,
-    this.borderRadius = 12.0,
+    this.borderRadius = 16.0,
   });
 
   @override
-  State<ShimmerSkeleton> createState() => _ShimmerSkeletonState();
-}
-
-class _ShimmerSkeletonState extends State<ShimmerSkeleton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt;
-    final highlightColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: LinearGradient(
-              colors: [
-                baseColor,
-                Color.lerp(baseColor, highlightColor, _controller.value)!,
-                baseColor,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-          ),
-        );
-      },
+    return Shimmer.fromColors(
+      baseColor: AppColors.surface2,
+      highlightColor: AppColors.surface3,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColors.surface2,
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+      ),
     );
   }
+}
+
+class ShimmerSkeleton extends SkeletonLoader {
+  const ShimmerSkeleton({
+    super.key,
+    required super.width,
+    required super.height,
+    super.borderRadius = 12.0,
+  });
 }

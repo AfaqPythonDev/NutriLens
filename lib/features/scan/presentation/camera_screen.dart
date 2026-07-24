@@ -1,6 +1,7 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -125,17 +126,16 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       body: SafeArea(
         child: Stack(
           children: [
-            // Camera Preview Layer
+            // Full-bleed Camera Preview
             if (_hasPermission && _cameraController != null && _cameraController!.value.isInitialized)
               Positioned.fill(
                 child: CameraPreview(_cameraController!),
               )
             else if (_isInitializing)
               const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: CircularProgressIndicator(color: AppColors.emerald),
               )
             else
-              // Camera Permission Denied / Fallback Screen
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
@@ -150,23 +150,78 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Please allow camera permission in device settings or choose a photo from your gallery.',
+                        'Please allow camera permission in settings or choose a photo from your gallery.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.body(AppColors.darkTextSecondary),
+                        style: AppTypography.body(AppColors.textSecondary),
                       ),
                       const SizedBox(height: 24),
-                      CustomButton(
+                      PrimaryButton(
                         text: 'Choose from Gallery',
                         icon: LucideIcons.image,
                         onPressed: _pickFromGallery,
-                        variant: ButtonVariant.primary,
                       ),
                     ],
                   ),
                 ),
               ),
 
-            // Top Header Bar
+            // Focus Frame Overlay with Animated Emerald Brackets (§6.3)
+            if (_hasPermission && _cameraController != null && _cameraController!.value.isInitialized)
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 280,
+                      height: 280,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppColors.emerald.withOpacity(0.8), width: 2),
+                        boxShadow: AppColors.shadowGlow,
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: Container(
+                              height: 3,
+                              color: AppColors.emeraldBright,
+                            )
+                                .animate(onPlay: (c) => c.repeat(reverse: true))
+                                .slideY(begin: 0, end: 90, duration: 1500.ms),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Frosted Pill Helper Text
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.6),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(LucideIcons.scan, color: AppColors.emerald, size: 16),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Center your food in the frame',
+                            style: AppTypography.label(Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Top Control Bar
             Positioned(
               top: 16,
               left: 16,
@@ -177,12 +232,12 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                   IconButton(
                     onPressed: () => context.pop(),
                     icon: Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       decoration: const BoxDecoration(
                         color: Colors.black54,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(LucideIcons.x, color: Colors.white, size: 24),
+                      child: const Icon(LucideIcons.x, color: Colors.white, size: 22),
                     ),
                   ),
                   Row(
@@ -190,29 +245,28 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                       IconButton(
                         onPressed: _toggleFlash,
                         icon: Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
                             color: Colors.black54,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             _isFlashOn ? LucideIcons.zap : LucideIcons.zapOff,
-                            color: _isFlashOn ? AppColors.primary : Colors.white,
-                            size: 24,
+                            color: _isFlashOn ? AppColors.emerald : Colors.white,
+                            size: 22,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // Barcode Scan Toggle
                       IconButton(
                         onPressed: () => context.push('/barcode'),
                         icon: Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
                             color: Colors.black54,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(LucideIcons.qrCode, color: Colors.white, size: 24),
+                          child: const Icon(LucideIcons.qrCode, color: Colors.white, size: 22),
                         ),
                       ),
                     ],
@@ -221,80 +275,58 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               ),
             ),
 
-            // Bottom Controls Bar
+            // Bottom Shutter & Gallery Controls
             Positioned(
-              bottom: 32,
+              bottom: 36,
               left: 24,
               right: 24,
-              child: Column(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  // Mode Switcher: Food vs Barcode
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('Photo Mode', style: AppTypography.label(AppColors.primary)),
-                        const SizedBox(width: 16),
-                        GestureDetector(
-                          onTap: () => context.push('/barcode'),
-                          child: Text('Barcode Mode', style: AppTypography.label(Colors.white70)),
-                        ),
-                      ],
+                  IconButton(
+                    onPressed: _pickFromGallery,
+                    icon: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(LucideIcons.image, color: Colors.white, size: 26),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      // Gallery button
-                      IconButton(
-                        onPressed: _pickFromGallery,
-                        icon: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: const BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(LucideIcons.image, color: Colors.white, size: 26),
-                        ),
+
+                  // Main Shutter Button with Glow
+                  GestureDetector(
+                    onTap: _capturePhoto,
+                    child: Container(
+                      height: 80,
+                      width: 80,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.emerald, width: 4),
+                        boxShadow: AppColors.shadowGlow,
                       ),
-                      // Main Capture Shutter Button
-                      GestureDetector(
-                        onTap: _capturePhoto,
-                        child: Container(
-                          height: 76,
-                          width: 76,
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.primary, width: 4),
-                          ),
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: AppColors.emerald,
+                          shape: BoxShape.circle,
                         ),
+                        child: const Icon(LucideIcons.camera, color: AppColors.textOnEmerald, size: 36),
                       ),
-                      // Manual search fallback
-                      IconButton(
-                        onPressed: () => context.push('/search'),
-                        icon: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: const BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(LucideIcons.search, color: Colors.white, size: 26),
-                        ),
+                    ),
+                  ),
+
+                  IconButton(
+                    onPressed: () => context.push('/search'),
+                    icon: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
                       ),
-                    ],
+                      child: const Icon(LucideIcons.search, color: Colors.white, size: 26),
+                    ),
                   ),
                 ],
               ),

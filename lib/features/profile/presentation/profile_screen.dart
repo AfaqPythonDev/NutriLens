@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/config/env.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../models/user_profile.dart';
 import '../../../providers/user_profile_provider.dart';
@@ -25,22 +26,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _isSaving = false;
   bool _isDeleting = false;
 
-  // Form Controllers
   late TextEditingController _nameController;
   late TextEditingController _ageController;
   late TextEditingController _heightController;
   late TextEditingController _weightController;
 
-  // Form Selections
   late String _gender;
   late String _activityLevel;
   late String _goal;
 
-  // Unit Toggles
   bool _useImperialWeight = false;
   bool _useImperialHeight = false;
 
-  // Form Validation Errors
   String? _nameError;
   String? _ageError;
   String? _heightError;
@@ -214,12 +211,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surface1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(LucideIcons.key, color: AppColors.primary),
+            const Icon(LucideIcons.key, color: AppColors.emerald),
             const SizedBox(width: 10),
-            Text('Gemini API Key', style: AppTypography.h3(AppColors.darkTextPrimary)),
+            Text('Gemini API Key', style: AppTypography.h3(AppColors.textPrimary)),
           ],
         ),
         content: Column(
@@ -228,22 +226,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             Text(
               'Enter your Google Gemini API key to enable AI meal photo scanning and nutrition analysis.',
-              style: AppTypography.body(AppColors.darkTextSecondary),
+              style: AppTypography.body(AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: controller,
-              style: AppTypography.body(AppColors.darkTextPrimary),
+              style: AppTypography.body(AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Paste API Key (AIzaSy...)',
                 labelText: 'Gemini API Key',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               'Get a free API key at: aistudio.google.com',
-              style: AppTypography.caption(AppColors.primary),
+              style: AppTypography.caption(AppColors.emerald),
             ),
           ],
         ),
@@ -254,8 +252,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              backgroundColor: AppColors.emerald,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () async {
               final key = controller.text.trim();
@@ -271,7 +269,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 );
               }
             },
-            child: const Text('Save', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+            child: const Text('Save', style: TextStyle(color: AppColors.textOnEmerald, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -282,7 +280,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surface1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
             Icon(LucideIcons.trash2, color: AppColors.error),
@@ -337,17 +336,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider);
     final user = _authRepo.currentUser;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
 
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       appBar: AppBar(
         title: const Text('Profile & Settings'),
         actions: [
           if (!_isEditing)
             IconButton(
-              icon: const Icon(LucideIcons.pencil, color: AppColors.primary),
+              icon: const Icon(LucideIcons.pencil, color: AppColors.emerald),
               onPressed: () {
                 _populateFormFromProfile(profile);
                 setState(() => _isEditing = true);
@@ -357,60 +354,57 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 20.0, bottom: 95.0), // §6.2 Safe bottom padding fix
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 32,
-                        backgroundColor: AppColors.primarySoft,
-                        child: const Icon(LucideIcons.user, size: 32, color: AppColors.primary),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              profile.name,
-                              style: AppTypography.h2(textPrimary),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              user?.email ?? 'Guest Mode',
-                              style: AppTypography.caption(textSecondary),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(
-                                  user?.emailVerified == true ? LucideIcons.checkCircle : LucideIcons.helpCircle,
-                                  size: 14,
-                                  color: user?.emailVerified == true ? AppColors.success : Colors.amber,
+              AppCard.elevated(
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 32,
+                      backgroundColor: AppColors.emeraldTint,
+                      child: const Icon(LucideIcons.user, size: 32, color: AppColors.emerald),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profile.name,
+                            style: AppTypography.h2(AppColors.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            user?.email ?? 'Guest Mode',
+                            style: AppTypography.caption(AppColors.textSecondary),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                user?.emailVerified == true ? LucideIcons.checkCircle : LucideIcons.helpCircle,
+                                size: 14,
+                                color: user?.emailVerified == true ? AppColors.success : AppColors.carbs,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                user == null
+                                    ? 'Local Guest'
+                                    : user.emailVerified
+                                        ? 'Verified Account'
+                                        : 'Email Unverified',
+                                style: AppTypography.caption(
+                                  user?.emailVerified == true ? AppColors.success : AppColors.carbs,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  user == null
-                                      ? 'Local Guest'
-                                      : user.emailVerified
-                                          ? 'Verified Account'
-                                          : 'Email Unverified',
-                                  style: AppTypography.caption(
-                                    user?.emailVerified == true ? AppColors.success : Colors.amber,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
@@ -419,7 +413,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Edit Personal Stats', style: AppTypography.h2(textPrimary)),
+                    Text('Edit Personal Stats', style: AppTypography.h2(AppColors.textPrimary)),
                     TextButton.icon(
                       icon: const Icon(LucideIcons.x, size: 18),
                       label: const Text('Cancel'),
@@ -429,186 +423,183 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          controller: _nameController,
-                          style: AppTypography.body(textPrimary),
-                          decoration: InputDecoration(
-                            labelText: 'Full Name',
-                            prefixIcon: const Icon(LucideIcons.user),
-                            errorText: _nameError,
-                          ),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: _nameController,
+                        style: AppTypography.body(AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          labelText: 'Full Name',
+                          prefixIcon: const Icon(LucideIcons.user),
+                          errorText: _nameError,
                         ),
-                        const SizedBox(height: 16),
+                      ),
+                      const SizedBox(height: 16),
 
-                        Text('Gender', style: AppTypography.bodyBold(textPrimary)),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ChoiceChip(
-                                label: const Center(child: Text('Male')),
-                                selected: _gender == 'male',
-                                selectedColor: AppColors.primary,
-                                onSelected: (val) => setState(() => _gender = 'male'),
+                      Text('Gender', style: AppTypography.bodyBold(AppColors.textPrimary)),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ChoiceChip(
+                              label: const Center(child: Text('Male')),
+                              selected: _gender == 'male',
+                              selectedColor: AppColors.emerald,
+                              onSelected: (val) => setState(() => _gender = 'male'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ChoiceChip(
+                              label: const Center(child: Text('Female')),
+                              selected: _gender == 'female',
+                              selectedColor: AppColors.emerald,
+                              onSelected: (val) => setState(() => _gender = 'female'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      TextField(
+                        controller: _ageController,
+                        keyboardType: TextInputType.number,
+                        style: AppTypography.body(AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          labelText: 'Age (years)',
+                          prefixIcon: const Icon(LucideIcons.calendar),
+                          errorText: _ageError,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _heightController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              style: AppTypography.body(AppColors.textPrimary),
+                              decoration: InputDecoration(
+                                labelText: _useImperialHeight ? 'Height (feet)' : 'Height (cm)',
+                                prefixIcon: const Icon(LucideIcons.ruler),
+                                errorText: _heightError,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: ChoiceChip(
-                                label: const Center(child: Text('Female')),
-                                selected: _gender == 'female',
-                                selectedColor: AppColors.primary,
-                                onSelected: (val) => setState(() => _gender = 'female'),
+                          ),
+                          const SizedBox(width: 12),
+                          ToggleButtons(
+                            isSelected: [!_useImperialHeight, _useImperialHeight],
+                            borderRadius: BorderRadius.circular(10),
+                            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                            onPressed: (index) {
+                              final isImp = index == 1;
+                              if (isImp != _useImperialHeight) {
+                                final val = double.tryParse(_heightController.text.trim()) ?? 175.0;
+                                setState(() {
+                                  _useImperialHeight = isImp;
+                                  if (isImp) {
+                                    _heightController.text = (val / 30.48).toStringAsFixed(1);
+                                  } else {
+                                    _heightController.text = (val * 30.48).round().toString();
+                                  }
+                                });
+                              }
+                            },
+                            children: const [Text('cm'), Text('ft')],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _weightController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              style: AppTypography.body(AppColors.textPrimary),
+                              decoration: InputDecoration(
+                                labelText: _useImperialWeight ? 'Weight (lbs)' : 'Weight (kg)',
+                                prefixIcon: const Icon(LucideIcons.scale),
+                                errorText: _weightError,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        TextField(
-                          controller: _ageController,
-                          keyboardType: TextInputType.number,
-                          style: AppTypography.body(textPrimary),
-                          decoration: InputDecoration(
-                            labelText: 'Age (years)',
-                            prefixIcon: const Icon(LucideIcons.calendar),
-                            errorText: _ageError,
                           ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _heightController,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                style: AppTypography.body(textPrimary),
-                                decoration: InputDecoration(
-                                  labelText: _useImperialHeight ? 'Height (feet)' : 'Height (cm)',
-                                  prefixIcon: const Icon(LucideIcons.ruler),
-                                  errorText: _heightError,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            ToggleButtons(
-                              isSelected: [!_useImperialHeight, _useImperialHeight],
-                              borderRadius: BorderRadius.circular(10),
-                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                              onPressed: (index) {
-                                final isImp = index == 1;
-                                if (isImp != _useImperialHeight) {
-                                  final val = double.tryParse(_heightController.text.trim()) ?? 175.0;
-                                  setState(() {
-                                    _useImperialHeight = isImp;
-                                    if (isImp) {
-                                      _heightController.text = (val / 30.48).toStringAsFixed(1);
-                                    } else {
-                                      _heightController.text = (val * 30.48).round().toString();
-                                    }
-                                  });
-                                }
-                              },
-                              children: const [Text('cm'), Text('ft')],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _weightController,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                style: AppTypography.body(textPrimary),
-                                decoration: InputDecoration(
-                                  labelText: _useImperialWeight ? 'Weight (lbs)' : 'Weight (kg)',
-                                  prefixIcon: const Icon(LucideIcons.scale),
-                                  errorText: _weightError,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            ToggleButtons(
-                              isSelected: [!_useImperialWeight, _useImperialWeight],
-                              borderRadius: BorderRadius.circular(10),
-                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                              onPressed: (index) {
-                                final isImp = index == 1;
-                                if (isImp != _useImperialWeight) {
-                                  final val = double.tryParse(_weightController.text.trim()) ?? 75.0;
-                                  setState(() {
-                                    _useImperialWeight = isImp;
-                                    if (isImp) {
-                                      _weightController.text = (val * 2.20462).round().toString();
-                                    } else {
-                                      _weightController.text = (val / 2.20462).round().toString();
-                                    }
-                                  });
-                                }
-                              },
-                              children: const [Text('kg'), Text('lbs')],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-
-                        Text('Activity Level', style: AppTypography.bodyBold(textPrimary)),
-                        const SizedBox(height: 8),
-                        DropdownButtonFormField<String>(
-                          value: _activityLevel,
-                          decoration: InputDecoration(
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            prefixIcon: const Icon(LucideIcons.activity),
+                          const SizedBox(width: 12),
+                          ToggleButtons(
+                            isSelected: [!_useImperialWeight, _useImperialWeight],
+                            borderRadius: BorderRadius.circular(10),
+                            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                            onPressed: (index) {
+                              final isImp = index == 1;
+                              if (isImp != _useImperialWeight) {
+                                final val = double.tryParse(_weightController.text.trim()) ?? 75.0;
+                                setState(() {
+                                  _useImperialWeight = isImp;
+                                  if (isImp) {
+                                    _weightController.text = (val * 2.20462).round().toString();
+                                  } else {
+                                    _weightController.text = (val / 2.20462).round().toString();
+                                  }
+                                });
+                              }
+                            },
+                            children: const [Text('kg'), Text('lbs')],
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'sedentary', child: Text('Sedentary (Little exercise)')),
-                            DropdownMenuItem(value: 'light', child: Text('Light (1-3 days/wk)')),
-                            DropdownMenuItem(value: 'moderate', child: Text('Moderate (3-5 days/wk)')),
-                            DropdownMenuItem(value: 'active', child: Text('Active (6-7 days/wk)')),
-                            DropdownMenuItem(value: 'extra', child: Text('Very Active (Heavy training)')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) setState(() => _activityLevel = val);
-                          },
-                        ),
-                        const SizedBox(height: 20),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
 
-                        Text('Fitness Goal', style: AppTypography.bodyBold(textPrimary)),
-                        const SizedBox(height: 8),
-                        DropdownButtonFormField<String>(
-                          value: _goal,
-                          decoration: InputDecoration(
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            prefixIcon: const Icon(LucideIcons.target),
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: 'lose', child: Text('Fat Loss (-400 kcal)')),
-                            DropdownMenuItem(value: 'maintain', child: Text('Maintain Weight')),
-                            DropdownMenuItem(value: 'gain', child: Text('Muscle Gain (+350 kcal)')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) setState(() => _goal = val);
-                          },
+                      Text('Activity Level', style: AppTypography.bodyBold(AppColors.textPrimary)),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _activityLevel,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(LucideIcons.activity),
                         ),
-                        const SizedBox(height: 24),
+                        items: const [
+                          DropdownMenuItem(value: 'sedentary', child: Text('Sedentary (Little exercise)')),
+                          DropdownMenuItem(value: 'light', child: Text('Light (1-3 days/wk)')),
+                          DropdownMenuItem(value: 'moderate', child: Text('Moderate (3-5 days/wk)')),
+                          DropdownMenuItem(value: 'active', child: Text('Active (6-7 days/wk)')),
+                          DropdownMenuItem(value: 'extra', child: Text('Very Active (Heavy training)')),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) setState(() => _activityLevel = val);
+                        },
+                      ),
+                      const SizedBox(height: 20),
 
-                        CustomButton(
-                          text: 'Save & Recalculate Targets',
-                          icon: LucideIcons.save,
-                          isLoading: _isSaving,
-                          onPressed: _saveProfile,
+                      Text('Fitness Goal', style: AppTypography.bodyBold(AppColors.textPrimary)),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _goal,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          prefixIcon: const Icon(LucideIcons.target),
                         ),
-                      ],
-                    ),
+                        items: const [
+                          DropdownMenuItem(value: 'lose', child: Text('Fat Loss (-400 kcal)')),
+                          DropdownMenuItem(value: 'maintain', child: Text('Maintain Weight')),
+                          DropdownMenuItem(value: 'gain', child: Text('Muscle Gain (+350 kcal)')),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) setState(() => _goal = val);
+                        },
+                      ),
+                      const SizedBox(height: 24),
+
+                      CustomButton(
+                        text: 'Save & Recalculate Targets',
+                        icon: LucideIcons.save,
+                        isLoading: _isSaving,
+                        onPressed: _saveProfile,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -616,7 +607,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Daily Macro Targets', style: AppTypography.h2(textPrimary)),
+                    Text('Daily Macro Targets', style: AppTypography.h2(AppColors.textPrimary)),
                     TextButton.icon(
                       icon: const Icon(LucideIcons.edit2, size: 16),
                       label: const Text('Edit Stats'),
@@ -629,44 +620,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildTargetTile('Calories', '${profile.calorieTarget} kcal', AppColors.calories),
-                        _buildTargetTile('Protein', '${profile.proteinTarget.toInt()}g', AppColors.protein),
-                        _buildTargetTile('Carbs', '${profile.carbTarget.toInt()}g', AppColors.carbs),
-                        _buildTargetTile('Fat', '${profile.fatTarget.toInt()}g', AppColors.fat),
-                      ],
-                    ),
+                AppCard(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildTargetTile('Calories', '${profile.calorieTarget} kcal', AppColors.calories),
+                      _buildTargetTile('Protein', '${profile.proteinTarget.toInt()}g', AppColors.protein),
+                      _buildTargetTile('Carbs', '${profile.carbTarget.toInt()}g', AppColors.carbs),
+                      _buildTargetTile('Fat', '${profile.fatTarget.toInt()}g', AppColors.fat),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                Text('Primary Fitness Goal', style: AppTypography.h2(textPrimary)),
+                Text('Primary Fitness Goal', style: AppTypography.h2(AppColors.textPrimary)),
                 const SizedBox(height: 12),
 
-                _buildGoalOption('lose', 'Fat Loss (-400 kcal)', profile, textPrimary),
-                _buildGoalOption('maintain', 'Maintain Weight', profile, textPrimary),
-                _buildGoalOption('gain', 'Muscle Gain (+350 kcal)', profile, textPrimary),
+                _buildGoalOption('lose', 'Fat Loss (-400 kcal)', profile),
+                _buildGoalOption('maintain', 'Maintain Weight', profile),
+                _buildGoalOption('gain', 'Muscle Gain (+350 kcal)', profile),
 
                 const SizedBox(height: 24),
               ],
 
-              Text('AI & Recognition Config', style: AppTypography.h2(textPrimary)),
+              Text('AI & Recognition Config', style: AppTypography.h2(AppColors.textPrimary)),
               const SizedBox(height: 12),
 
-              Card(
+              AppCard(
+                padding: EdgeInsets.zero,
                 child: ListTile(
-                  leading: const Icon(LucideIcons.key, color: AppColors.primary),
-                  title: Text('Gemini Vision API Key', style: AppTypography.bodyBold(textPrimary)),
+                  leading: const Icon(LucideIcons.key, color: AppColors.emerald),
+                  title: Text('Gemini Vision API Key', style: AppTypography.bodyBold(AppColors.textPrimary)),
                   subtitle: Text(
                     _geminiKeyConfigured ? 'Configured & Active' : 'Not configured (Tap to enter key)',
                     style: AppTypography.caption(_geminiKeyConfigured ? AppColors.success : AppColors.error),
                   ),
-                  trailing: const Icon(LucideIcons.chevronRight),
+                  trailing: const Icon(LucideIcons.chevronRight, color: AppColors.textTertiary),
                   onTap: _showApiKeyDialog,
                 ),
               ),
@@ -675,7 +664,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               CustomButton(
                 text: _authRepo.isGuest ? 'Sign In / Register Account' : 'Sign Out',
                 icon: _authRepo.isGuest ? LucideIcons.logIn : LucideIcons.logOut,
-                variant: ButtonVariant.outline,
+                variant: ButtonVariant.secondary,
                 onPressed: _signOut,
               ),
               const SizedBox(height: 16),
@@ -684,7 +673,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 CustomButton(
                   text: 'Delete Account',
                   icon: LucideIcons.trash2,
-                  variant: ButtonVariant.outline,
+                  variant: ButtonVariant.secondary,
                   isLoading: _isDeleting,
                   onPressed: _confirmDeleteAccount,
                 ),
@@ -692,8 +681,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
               Center(
                 child: Text(
-                  'NutriLens v1.0.0 • Dark Mode Default',
-                  style: AppTypography.caption(textSecondary),
+                  'NutriLens v1.0.0 • Emerald Dark Mode System',
+                  style: AppTypography.caption(AppColors.textSecondary),
                 ),
               ),
             ],
@@ -703,30 +692,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildGoalOption(String key, String title, UserProfile profile, Color textPrimary) {
+  Widget _buildGoalOption(String key, String title, UserProfile profile) {
     final isSelected = profile.goal == key;
-    return Card(
-      color: isSelected ? AppColors.primarySoft : null,
-      child: ListTile(
-        title: Text(title, style: AppTypography.bodyBold(textPrimary)),
-        trailing: isSelected ? const Icon(LucideIcons.check, color: AppColors.primary) : null,
-        onTap: () async {
-          await ref.read(userProfileProvider.notifier).updateProfile(
-                name: profile.name,
-                gender: profile.gender,
-                age: profile.age,
-                heightCm: profile.heightCm,
-                weightKg: profile.weightKg,
-                activityLevel: profile.activityLevel,
-                goal: key,
-                units: profile.units,
-              );
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fitness goal & macro targets updated!')),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      onTap: () async {
+        await ref.read(userProfileProvider.notifier).updateProfile(
+              name: profile.name,
+              gender: profile.gender,
+              age: profile.age,
+              heightCm: profile.heightCm,
+              weightKg: profile.weightKg,
+              activityLevel: profile.activityLevel,
+              goal: key,
+              units: profile.units,
             );
-          }
-        },
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Fitness goal & macro targets updated!')),
+          );
+        }
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(title, style: AppTypography.bodyBold(isSelected ? AppColors.emerald : AppColors.textPrimary)),
+          if (isSelected) const Icon(LucideIcons.check, color: AppColors.emerald, size: 20),
+        ],
       ),
     );
   }
@@ -736,7 +728,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         Text(label, style: AppTypography.caption(color)),
         const SizedBox(height: 4),
-        Text(value, style: AppTypography.bodyBold(color)),
+        Text(value, style: AppTypography.numberDisplay(color, fontSize: 16)),
       ],
     );
   }

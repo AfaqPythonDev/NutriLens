@@ -1,27 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
 
-enum ButtonVariant { primary, secondary, outline, text }
+enum ButtonVariant { primary, secondary, ghost, outline }
 
 class CustomButton extends StatefulWidget {
   final String text;
   final VoidCallback? onPressed;
-  final ButtonVariant variant;
   final IconData? icon;
   final bool isLoading;
-  final bool isFullWidth;
+  final ButtonVariant variant;
+  final bool showGlow;
   final double height;
 
   const CustomButton({
     super.key,
     required this.text,
     this.onPressed,
-    this.variant = ButtonVariant.primary,
     this.icon,
     this.isLoading = false,
-    this.isFullWidth = true,
-    this.height = 48.0,
+    this.variant = ButtonVariant.primary,
+    this.showGlow = false,
+    this.height = 56.0,
   });
 
   @override
@@ -39,7 +40,7 @@ class _CustomButtonState extends State<CustomButton> with SingleTickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.98).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -53,94 +54,169 @@ class _CustomButtonState extends State<CustomButton> with SingleTickerProviderSt
   void _onTapDown(TapDownDetails details) {
     if (widget.onPressed != null && !widget.isLoading) {
       _controller.forward();
+      HapticFeedback.lightImpact();
     }
   }
 
   void _onTapUp(TapUpDetails details) {
-    if (widget.onPressed != null && !widget.isLoading) {
-      _controller.reverse();
-    }
+    _controller.reverse();
   }
 
   void _onTapCancel() {
-    if (widget.onPressed != null && !widget.isLoading) {
-      _controller.reverse();
-    }
+    _controller.reverse();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDisabled = widget.onPressed == null || widget.isLoading;
 
-    Color bg;
-    Color fg;
-    BorderSide border = BorderSide.none;
+    Color bgColor;
+    Color textColor;
+    Border? border;
+    List<BoxShadow>? shadows;
 
     switch (widget.variant) {
       case ButtonVariant.primary:
-        bg = AppColors.primary;
-        fg = Colors.black;
+        bgColor = isDisabled ? AppColors.emerald.withOpacity(0.4) : AppColors.emerald;
+        textColor = AppColors.textOnEmerald;
+        if (widget.showGlow && !isDisabled) {
+          shadows = AppColors.shadowGlow;
+        }
         break;
       case ButtonVariant.secondary:
-        bg = isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt;
-        fg = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-        break;
       case ButtonVariant.outline:
-        bg = Colors.transparent;
-        fg = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-        border = BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder, width: 1.5);
+        bgColor = Colors.transparent;
+        textColor = AppColors.textPrimary;
+        border = Border.all(color: AppColors.borderStrong, width: 1.5);
         break;
-      case ButtonVariant.text:
-        bg = Colors.transparent;
-        fg = AppColors.primary;
+      case ButtonVariant.ghost:
+        bgColor = Colors.transparent;
+        textColor = AppColors.emerald;
         break;
     }
-
-    final childContent = Row(
-      mainAxisSize: widget.isFullWidth ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (widget.isLoading)
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(fg),
-            ),
-          )
-        else ...[
-          if (widget.icon != null) ...[
-            Icon(widget.icon, size: 20, color: fg),
-            const SizedBox(width: 8),
-          ],
-          Text(
-            widget.text,
-            style: AppTypography.bodyBold(fg),
-          ),
-        ],
-      ],
-    );
 
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
       onTapCancel: _onTapCancel,
-      onTap: widget.isLoading ? null : widget.onPressed,
+      onTap: isDisabled ? null : widget.onPressed,
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           height: widget.height,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: widget.onPressed == null ? bg.withOpacity(0.5) : bg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.fromBorderSide(border),
+            color: bgColor,
+            borderRadius: BorderRadius.circular(16),
+            border: border,
+            boxShadow: shadows,
           ),
-          child: childContent,
+          child: Center(
+            child: widget.isLoading
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.icon != null) ...[
+                        Icon(widget.icon, color: textColor, size: 20),
+                        const SizedBox(width: 10),
+                      ],
+                      Text(
+                        widget.text,
+                        style: AppTypography.bodyBold(textColor),
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class PrimaryButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool isLoading;
+  final bool showGlow;
+
+  const PrimaryButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.showGlow = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomButton(
+      text: text,
+      onPressed: onPressed,
+      icon: icon,
+      isLoading: isLoading,
+      variant: ButtonVariant.primary,
+      showGlow: showGlow,
+    );
+  }
+}
+
+class SecondaryButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool isLoading;
+
+  const SecondaryButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.icon,
+    this.isLoading = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomButton(
+      text: text,
+      onPressed: onPressed,
+      icon: icon,
+      isLoading: isLoading,
+      variant: ButtonVariant.secondary,
+    );
+  }
+}
+
+class GhostButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  const GhostButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomButton(
+      text: text,
+      onPressed: onPressed,
+      icon: icon,
+      variant: ButtonVariant.ghost,
+      height: 48,
     );
   }
 }

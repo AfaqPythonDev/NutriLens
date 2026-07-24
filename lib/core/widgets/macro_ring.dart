@@ -1,9 +1,11 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
+import 'app_card.dart';
+import 'macro_bar.dart';
 
-class MacroRingDashboard extends StatelessWidget {
+class MacroRingDashboard extends StatefulWidget {
   final int consumedCalories;
   final int targetCalories;
   final double consumedProtein;
@@ -26,102 +28,139 @@ class MacroRingDashboard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+  State<MacroRingDashboard> createState() => _MacroRingDashboardState();
+}
 
-    final remainingCalories = (targetCalories - consumedCalories).clamp(0, 9999);
-    final calorieProgress = targetCalories > 0
-        ? (consumedCalories / targetCalories).clamp(0.0, 1.0)
+class _MacroRingDashboardState extends State<MacroRingDashboard> with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _progressAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _updateAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant MacroRingDashboard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.consumedCalories != widget.consumedCalories ||
+        oldWidget.targetCalories != widget.targetCalories) {
+      _updateAnimation();
+    }
+  }
+
+  void _updateAnimation() {
+    final targetProgress = widget.targetCalories > 0
+        ? (widget.consumedCalories / widget.targetCalories).clamp(0.0, 1.0)
         : 0.0;
+    _progressAnim = Tween<double>(begin: 0.0, end: targetProgress).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+    );
+    _animController.forward(from: 0.0);
+  }
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
-      ),
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isOverGoal = widget.consumedCalories > widget.targetCalories;
+    final remainingCalories = (widget.targetCalories - widget.consumedCalories);
+    final overCalories = widget.consumedCalories - widget.targetCalories;
+
+    return AppCard.elevated(
       child: Column(
         children: [
           Row(
             children: [
-              // Circular Donut Progress Chart
+              // Hero Calorie Ring Custom Painter
               SizedBox(
-                height: 120,
-                width: 120,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    PieChart(
-                      PieChartData(
-                        sectionsSpace: 0,
-                        centerSpaceRadius: 42,
-                        startDegreeOffset: 270,
-                        sections: [
-                          PieChartSectionData(
-                            color: AppColors.primary,
-                            value: calorieProgress,
-                            radius: 12,
-                            showTitle: false,
-                          ),
-                          PieChartSectionData(
-                            color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
-                            value: 1.0 - calorieProgress,
-                            radius: 12,
-                            showTitle: false,
-                          ),
-                        ],
+                width: 140,
+                height: 140,
+                child: AnimatedBuilder(
+                  animation: _progressAnim,
+                  builder: (context, child) {
+                    return CustomPaint(
+                      painter: _CalorieRingPainter(
+                        progress: _progressAnim.value,
+                        isOverGoal: isOverGoal,
                       ),
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$consumedCalories',
-                          style: AppTypography.numberDisplay(textPrimary, fontSize: 22),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              isOverGoal ? '+$overCalories' : '${remainingCalories.clamp(0, 9999)}',
+                              style: AppTypography.display(
+                                isOverGoal ? AppColors.calories : AppColors.textPrimary,
+                                fontSize: 30,
+                              ),
+                            ),
+                            Text(
+                              isOverGoal ? 'over goal' : 'kcal left',
+                              style: AppTypography.caption(
+                                isOverGoal ? AppColors.calories : AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '/ $targetCalories',
-                          style: AppTypography.caption(textSecondary),
-                        ),
-                        Text(
-                          'kcal',
-                          style: AppTypography.caption(AppColors.primary),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(width: 24),
-              // Remaining Calorie Summary
+              const SizedBox(width: 20),
+              // Remaining Today Summary
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Remaining Today',
-                      style: AppTypography.label(textSecondary),
+                      'Daily Calorie Budget',
+                      style: AppTypography.label(AppColors.textSecondary),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$remainingCalories kcal',
-                      style: AppTypography.numberDisplay(AppColors.primary, fontSize: 24),
+                      '${widget.consumedCalories} / ${widget.targetCalories} kcal',
+                      style: AppTypography.numberDisplay(
+                        isOverGoal ? AppColors.calories : AppColors.emerald,
+                        fontSize: 20,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Icon(Icons.bolt, size: 16, color: AppColors.primary),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Goal: $targetCalories kcal',
-                          style: AppTypography.caption(textSecondary),
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isOverGoal
+                            ? AppColors.calories.withOpacity(0.12)
+                            : AppColors.emeraldTint,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isOverGoal ? Icons.warning_amber_rounded : Icons.bolt,
+                            size: 14,
+                            color: isOverGoal ? AppColors.calories : AppColors.emerald,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isOverGoal ? 'Over Budget' : 'Goal: ${widget.targetCalories} kcal',
+                            style: AppTypography.caption(
+                              isOverGoal ? AppColors.calories : AppColors.emerald,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -129,38 +168,34 @@ class MacroRingDashboard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          const Divider(height: 1),
+          const Divider(color: AppColors.surface3, height: 1),
           const SizedBox(height: 20),
-          // Macro Progress Bars Row
+          // Macro Bars
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               Expanded(
-                child: _buildMacroBar(
-                  context,
+                child: MacroBar(
                   label: 'Protein',
-                  consumed: consumedProtein,
-                  target: targetProtein,
+                  consumed: widget.consumedProtein,
+                  target: widget.targetProtein,
                   color: AppColors.protein,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildMacroBar(
-                  context,
+                child: MacroBar(
                   label: 'Carbs',
-                  consumed: consumedCarbs,
-                  target: targetCarbs,
+                  consumed: widget.consumedCarbs,
+                  target: widget.targetTargetCarbsOrDefault(widget.targetCarbs),
                   color: AppColors.carbs,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildMacroBar(
-                  context,
+                child: MacroBar(
                   label: 'Fat',
-                  consumed: consumedFat,
-                  target: targetFat,
+                  consumed: widget.consumedFat,
+                  target: widget.targetFat,
                   color: AppColors.fat,
                 ),
               ),
@@ -170,41 +205,79 @@ class MacroRingDashboard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildMacroBar(
-    BuildContext context, {
-    required String label,
-    required double consumed,
-    required double target,
-    required Color color,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+extension on MacroRingDashboard {
+  double targetTargetCarbsOrDefault(double val) => val <= 0 ? 250.0 : val;
+}
 
-    final progress = target > 0 ? (consumed / target).clamp(0.0, 1.0) : 0.0;
+class _CalorieRingPainter extends CustomPainter {
+  final double progress;
+  final bool isOverGoal;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: AppTypography.caption(textSecondary)),
-            Text('${consumed.toInt()}/${target.toInt()}g', style: AppTypography.caption(textPrimary)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 8,
-            backgroundColor: color.withOpacity(0.15),
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
-    );
+  _CalorieRingPainter({required this.progress, required this.isOverGoal});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width - 16) / 2;
+    const strokeWidth = 12.0;
+
+    // Background track
+    final trackPaint = Paint()
+      :color = AppColors.surface3
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress <= 0) return;
+
+    final sweepAngle = 2 * pi * progress;
+
+    if (isOverGoal) {
+      final overPaint = Paint()
+        ..color = AppColors.calories
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -pi / 2,
+        2 * pi,
+        false,
+        overPaint,
+      );
+    } else {
+      final rect = Rect.fromCircle(center: center, radius: radius);
+
+      // Sweep Gradient arc
+      final gradient = SweepGradient(
+        startAngle: -pi / 2,
+        endAngle: -pi / 2 + sweepAngle,
+        colors: const [AppColors.emerald, AppColors.emeraldBright],
+      );
+
+      final progressPaint = Paint()
+        ..shader = gradient.createShader(rect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(
+        rect,
+        -pi / 2,
+        sweepAngle,
+        false,
+        progressPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CalorieRingPainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.isOverGoal != isOverGoal;
   }
 }

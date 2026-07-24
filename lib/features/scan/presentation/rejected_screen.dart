@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
@@ -12,11 +13,8 @@ class RejectedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -24,48 +22,52 @@ class RejectedScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-              // Friendly Rejection Illustration Container
+
+              // Coral-tinted icon in a circle
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withOpacity(0.12),
+                  color: AppColors.calories.withOpacity(0.15),
                   shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.calories.withOpacity(0.3)),
                 ),
                 child: const Icon(
                   LucideIcons.utensilsCrossed,
                   size: 64,
-                  color: AppColors.error,
+                  color: AppColors.calories,
                 ),
-              ),
+              ).animate().scale(duration: 300.ms, curve: Curves.easeOutBack),
               const SizedBox(height: 28),
 
               Text(
-                'No Food Detected',
-                style: AppTypography.h1(textPrimary),
+                "That Doesn't Look Like Food",
+                style: AppTypography.h1(AppColors.textPrimary),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              
+
               Text(
                 reason,
                 textAlign: TextAlign.center,
-                style: AppTypography.body(textSecondary),
+                style: AppTypography.body(AppColors.textSecondary),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.surface2,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.borderSubtle),
                 ),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.info, size: 20, color: AppColors.warning),
+                    const Icon(LucideIcons.info, size: 20, color: AppColors.carbs),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'NutriLens analyzes food and beverages to calculate macros.',
-                        style: AppTypography.caption(textSecondary),
+                        'NutriLens analyzes food and beverages to accurately estimate nutritional macros.',
+                        style: AppTypography.caption(AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -74,20 +76,17 @@ class RejectedScreen extends StatelessWidget {
 
               const Spacer(),
 
-              // Action Buttons
-              CustomButton(
-                text: 'Retake Photo',
+              PrimaryButton(
+                text: 'Try Again',
                 icon: LucideIcons.camera,
                 onPressed: () => context.pushReplacement('/scan'),
-                variant: ButtonVariant.primary,
               ),
               const SizedBox(height: 12),
 
-              CustomButton(
+              SecondaryButton(
                 text: 'Search Manually',
                 icon: LucideIcons.search,
                 onPressed: () => context.pushReplacement('/search'),
-                variant: ButtonVariant.secondary,
               ),
             ],
           ),

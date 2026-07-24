@@ -21,46 +21,41 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
+            padding: const EdgeInsets.all(24),
+            decoration: const BoxDecoration(
+              color: AppColors.emeraldTint,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               size: 48,
-              color: AppColors.primary,
+              color: AppColors.emerald,
             ),
           ),
           const SizedBox(height: 20),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.h2(textPrimary),
+            style: AppTypography.h2(AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
             description,
             textAlign: TextAlign.center,
-            style: AppTypography.body(textSecondary),
+            style: AppTypography.body(AppColors.textSecondary),
           ),
           if (buttonText != null && onButtonPressed != null) ...[
             const SizedBox(height: 24),
-            CustomButton(
+            PrimaryButton(
               text: buttonText!,
+              showGlow: true,
               onPressed: onButtonPressed,
-              isFullWidth: false,
-              variant: ButtonVariant.primary,
             ),
           ],
         ],

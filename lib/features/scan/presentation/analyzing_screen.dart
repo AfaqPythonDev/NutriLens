@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
@@ -21,23 +24,39 @@ class AnalyzingScreen extends StatefulWidget {
 class _AnalyzingScreenState extends State<AnalyzingScreen> {
   final GeminiService _geminiService = GeminiService();
   bool _isCanceled = false;
-  String _statusText = 'Compressing image...';
+  int _statusIndex = 0;
+  Timer? _statusTimer;
+
+  final List<String> _statusLines = [
+    'Detecting food in photo…',
+    'Identifying dish & ingredients…',
+    'Estimating nutritional macros…',
+  ];
 
   @override
   void initState() {
     super.initState();
+    _startStatusTimer();
     _startAnalysis();
+  }
+
+  void _startStatusTimer() {
+    _statusTimer = Timer.periodic(const Duration(milliseconds: 1400), (timer) {
+      if (mounted && !_isCanceled) {
+        setState(() {
+          _statusIndex = (_statusIndex + 1) % _statusLines.length;
+        });
+      }
+    });
   }
 
   Future<void> _startAnalysis() async {
     try {
       if (_isCanceled) return;
 
-      setState(() => _statusText = 'Compressing image...');
       final compressedFile = await ImageCompressor.compressImage(widget.imageFile);
 
       if (_isCanceled) return;
-      setState(() => _statusText = 'Analyzing meal with Gemini AI...');
 
       final result = await _geminiService.analyzeFoodImage(compressedFile);
 
@@ -69,15 +88,20 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
 
   void _cancel() {
     _isCanceled = true;
+    _statusTimer?.cancel();
     context.pop();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+  void dispose() {
+    _statusTimer?.cancel();
+    super.dispose();
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -86,44 +110,75 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Analyzing Meal', style: AppTypography.h1(textPrimary)),
+                  Text('Analyzing Meal', style: AppTypography.h1(AppColors.textPrimary)),
                   IconButton(
                     onPressed: _cancel,
-                    icon: const Icon(LucideIcons.x),
+                    icon: const Icon(LucideIcons.x, color: AppColors.textPrimary),
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // Preview Image Thumbnail
+              // Captured photo dimmed in background with scanning line animation (§6.4)
               ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.file(
-                  widget.imageFile,
+                borderRadius: BorderRadius.circular(24),
+                child: SizedBox(
                   height: 220,
                   width: double.infinity,
-                  fit: BoxFit.cover,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Image.file(
+                          widget.imageFile,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                          child: Container(
+                            color: Colors.black.withOpacity(0.4),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          height: 3,
+                          decoration: const BoxDecoration(
+                            color: AppColors.emeraldBright,
+                            boxShadow: AppColors.shadowGlow,
+                          ),
+                        )
+                            .animate(onPlay: (c) => c.repeat(reverse: true))
+                            .slideY(begin: 0, end: 70, duration: 1400.ms),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
-              // Shimmer Cards Skeleton Preview
-              const ShimmerSkeleton(width: double.infinity, height: 28, borderRadius: 8),
+              // Skeleton Loaders for incoming result card
+              const SkeletonLoader(width: double.infinity, height: 28, borderRadius: 10),
               const SizedBox(height: 12),
-              const ShimmerSkeleton(width: 180, height: 20, borderRadius: 6),
-              const SizedBox(height: 32),
+              const SkeletonLoader(width: 200, height: 20, borderRadius: 8),
+              const SizedBox(height: 28),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: const [
-                  ShimmerSkeleton(width: 80, height: 60, borderRadius: 12),
-                  ShimmerSkeleton(width: 80, height: 60, borderRadius: 12),
-                  ShimmerSkeleton(width: 80, height: 60, borderRadius: 12),
+                  SkeletonLoader(width: 90, height: 60, borderRadius: 16),
+                  SkeletonLoader(width: 90, height: 60, borderRadius: 16),
+                  SkeletonLoader(width: 90, height: 60, borderRadius: 16),
                 ],
               ),
 
               const Spacer(),
 
+              // Rotating status indicator line
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -132,21 +187,24 @@ class _AnalyzingScreenState extends State<AnalyzingScreen> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.emerald),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    _statusText,
-                    style: AppTypography.body(AppColors.primary),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: Text(
+                      _statusLines[_statusIndex],
+                      key: ValueKey<int>(_statusIndex),
+                      style: AppTypography.body(AppColors.emerald),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
 
-              CustomButton(
+              SecondaryButton(
                 text: 'Cancel',
-                variant: ButtonVariant.outline,
                 onPressed: _cancel,
               ),
             ],

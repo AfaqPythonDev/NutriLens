@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../services/firebase/auth_repository.dart';
 import '../../../services/firebase/firestore_repository.dart';
@@ -126,21 +128,22 @@ class _AuthScreenState extends State<AuthScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Theme.of(context).cardColor,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Text('Reset Password'),
+              backgroundColor: AppColors.surface1,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Text('Reset Password', style: AppTypography.h2(AppColors.textPrimary)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Enter your registered email address below to receive password reset instructions.'),
+                  Text(
+                    'Enter your registered email address below to receive password reset instructions.',
+                    style: AppTypography.caption(AppColors.textSecondary),
+                  ),
                   const SizedBox(height: 16),
-                  TextField(
+                  AppTextField(
                     controller: resetEmailController,
+                    labelText: 'Email Address',
+                    prefixIcon: LucideIcons.mail,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address',
-                      prefixIcon: Icon(LucideIcons.mail),
-                    ),
                   ),
                   if (resetError != null) ...[
                     const SizedBox(height: 12),
@@ -148,7 +151,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ],
                   if (successMessage != null) ...[
                     const SizedBox(height: 12),
-                    Text(successMessage!, style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.bold)),
+                    Text(successMessage!, style: const TextStyle(color: AppColors.emerald, fontSize: 13, fontWeight: FontWeight.bold)),
                   ],
                 ],
               ),
@@ -159,8 +162,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppColors.emerald,
+                    foregroundColor: AppColors.textOnEmerald,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: isSending
                       ? null
@@ -218,24 +222,30 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-
     return Scaffold(
+      backgroundColor: AppColors.bgBase,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 24),
-              const Center(
-                child: Icon(LucideIcons.camera, size: 56, color: AppColors.primary),
+              const SizedBox(height: 20),
+
+              // Logo mark at top (§6.10)
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    color: AppColors.emeraldTint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(LucideIcons.camera, size: 52, color: AppColors.emerald),
+                ).animate().scale(duration: 300.ms, curve: Curves.easeOutBack),
               ),
               const SizedBox(height: 16),
               Center(
-                child: Text('NutriLens Account', style: AppTypography.display(textPrimary)),
+                child: Text('NutriLens Account', style: AppTypography.h1(AppColors.textPrimary)),
               ),
               const SizedBox(height: 8),
               Center(
@@ -243,7 +253,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   _isSignUp
                       ? 'Create your account to sync meal logs across devices'
                       : 'Sign in to access your cloud nutrition diary & goal tracker',
-                  style: AppTypography.body(textSecondary),
+                  style: AppTypography.body(AppColors.textSecondary),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -255,7 +265,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.error.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.error.withOpacity(0.3)),
                   ),
                   child: Row(
@@ -265,7 +275,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: AppTypography.caption(AppColors.error).copyWith(fontSize: 13),
+                          style: AppTypography.caption(AppColors.error),
                         ),
                       ),
                     ],
@@ -275,45 +285,37 @@ class _AuthScreenState extends State<AuthScreen> {
               ],
 
               if (_isSignUp) ...[
-                TextField(
+                AppTextField(
                   controller: _fullNameController,
+                  labelText: 'Full Name',
+                  prefixIcon: LucideIcons.user,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Full Name',
-                    prefixIcon: Icon(LucideIcons.user),
-                  ),
                 ),
                 const SizedBox(height: 16),
               ],
 
-              TextField(
+              AppTextField(
                 controller: _emailController,
+                labelText: 'Email Address',
+                prefixIcon: LucideIcons.mail,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email Address',
-                  prefixIcon: Icon(LucideIcons.mail),
-                ),
               ),
               const SizedBox(height: 16),
 
-              TextField(
+              AppTextField(
                 controller: _passwordController,
+                labelText: 'Password',
+                prefixIcon: LucideIcons.lock,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: Icon(LucideIcons.lock),
-                ),
               ),
               const SizedBox(height: 16),
 
               if (_isSignUp) ...[
-                TextField(
+                AppTextField(
                   controller: _confirmPasswordController,
+                  labelText: 'Confirm Password',
+                  prefixIcon: LucideIcons.shieldCheck,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Confirm Password',
-                    prefixIcon: Icon(LucideIcons.shieldCheck),
-                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -323,23 +325,23 @@ class _AuthScreenState extends State<AuthScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: _showForgotPasswordDialog,
-                    child: const Text('Forgot Password?'),
+                    child: Text('Forgot Password?', style: AppTypography.label(AppColors.emerald)),
                   ),
                 ),
               ],
               const SizedBox(height: 16),
 
-              CustomButton(
+              PrimaryButton(
                 text: _isSignUp ? 'Create Account' : 'Sign In',
                 isLoading: _isLoading,
+                showGlow: true,
                 onPressed: _submitEmailAuth,
               ),
               const SizedBox(height: 16),
 
-              CustomButton(
+              SecondaryButton(
                 text: 'Continue with Google',
                 icon: LucideIcons.globe,
-                variant: ButtonVariant.outline,
                 onPressed: _isLoading ? null : _googleSignIn,
               ),
               const SizedBox(height: 24),
@@ -347,7 +349,10 @@ class _AuthScreenState extends State<AuthScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(_isSignUp ? 'Already have an account?' : "Don't have an account?"),
+                  Text(
+                    _isSignUp ? 'Already have an account?' : "Don't have an account?",
+                    style: AppTypography.body(AppColors.textSecondary),
+                  ),
                   TextButton(
                     onPressed: () {
                       setState(() {
@@ -355,7 +360,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         _errorMessage = null;
                       });
                     },
-                    child: Text(_isSignUp ? 'Sign In' : 'Sign Up'),
+                    child: Text(_isSignUp ? 'Sign In' : 'Sign Up', style: AppTypography.bodyBold(AppColors.emerald)),
                   ),
                 ],
               ),
@@ -363,9 +368,9 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 12),
 
               Center(
-                child: TextButton(
+                child: GhostButton(
+                  text: 'Skip for now (Guest Mode)',
                   onPressed: _skipAsGuest,
-                  child: Text('Skip for now (Guest Mode)', style: AppTypography.label(textSecondary)),
                 ),
               ),
             ],
