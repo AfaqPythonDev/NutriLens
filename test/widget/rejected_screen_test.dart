@@ -12,6 +12,7 @@ void main() {
         home: RejectedScreen(reason: testReason),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text("That Doesn't Look Like Food"), findsOneWidget);
     expect(find.text(testReason), findsOneWidget);

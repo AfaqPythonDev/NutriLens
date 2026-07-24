@@ -21,6 +21,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('1500 / 2200 kcal'), findsOneWidget);
     expect(find.text('700'), findsOneWidget);
