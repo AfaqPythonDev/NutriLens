@@ -136,7 +136,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         title: Text(
           title,
           style: TextStyle(
-            color: isSelected ? AppColors.primary : Colors.white85,
+            color: isSelected ? AppColors.primary : Colors.white70,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             fontSize: 14,
           ),
