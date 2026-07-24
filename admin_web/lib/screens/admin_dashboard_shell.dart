@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/theme.dart';
@@ -80,7 +81,7 @@ class _AdminDashboardShellState extends State<AdminDashboardShell> {
     );
   }
 
-  Widget _buildSidebarContent(dynamic user) {
+  Widget _buildSidebarContent(User? user) {
     return Container(
       color: AdminTheme.surface1,
       child: Column(
@@ -152,7 +153,7 @@ class _AdminDashboardShellState extends State<AdminDashboardShell> {
                     onTap: () {
                       setState(() => _selectedIndex = index);
                       if (Navigator.canPop(context)) {
-                        Navigator.pop(context); // Close mobile drawer if open
+                        Navigator.pop(context);
                       }
                     },
                   ),
