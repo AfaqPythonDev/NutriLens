@@ -54,6 +54,39 @@ workflows:
           success: true
           failure: true
 
+  admin-web-deploy:
+    name: NutriLens Admin Web Deploy
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - nutrilens_secrets      # must contain FIREBASE_TOKEN (and GEMINI/USDA if reused)
+      vars:
+        FIREBASE_PROJECT: "nutrilens-c590d"
+      flutter: stable
+      node: 20
+    scripts:
+      - name: Flutter pub get (admin_web)
+        script: |
+          cd admin_web
+          flutter pub get
+      - name: Build Flutter Web (release)
+        script: |
+          cd admin_web
+          flutter build web --release
+      - name: Install Firebase CLI
+        script: |
+          npm install -g firebase-tools
+      - name: Deploy to Firebase Hosting
+        script: |
+          firebase deploy \
+            --only hosting \
+            --project "$FIREBASE_PROJECT" \
+            --token "$FIREBASE_TOKEN" \
+            --non-interactive
+    artifacts:
+      - admin_web/build/web/**
+
   admin-web-build:
     name: NutriLens Admin Web Build & Deploy
     max_build_duration: 60

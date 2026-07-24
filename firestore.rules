@@ -2,56 +2,56 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isAuthenticated() {
+    // Helper: is the signed-in user an admin?
+    function isSignedIn() {
       return request.auth != null;
     }
-    
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-
     function isAdmin() {
-      return isAuthenticated() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Users Collection
-    match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isAuthenticated() && isOwner(userId) && request.resource.data.role == 'user';
-      allow update, delete: if isOwner(userId) || isAdmin();
-
-      // User Meals Subcollection
-      match /meals/{mealId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
+    // USERS: a user can read/write only their own doc; admins can read/write all.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      // A user may create/update their own doc but may NOT set/change their own role.
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && (!('role' in request.resource.data)
+            || request.resource.data.role == resource.data.role
+            || request.resource.data.role == 'user');
+      // Admins can do anything to any user doc (promote/demote, ban, delete).
+      allow read, write: if isAdmin();
     }
 
-    // Global Verified Foods Collection
+    // MEALS: each user owns their meals under users/{uid}/meals/{mealId}
+    match /users/{uid}/meals/{mealId} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // Global verified food database: anyone signed in can read; only admins write.
     match /foods/{foodId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Announcements Collection
+    // Announcements: anyone signed in can read; only admins write.
     match /announcements/{id} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Feedback Collection
+    // Feedback: any signed-in user can create; only admins read/update/delete.
     match /feedback/{id} {
-      allow read: if isAdmin();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAdmin();
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
     }
 
-    // Recognition Moderation Reports Collection
+    // Reports (flagged/low-confidence recognitions): users create, admins manage.
     match /reports/{id} {
-      allow read: if isAdmin();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAdmin();
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
     }
   }
 }
