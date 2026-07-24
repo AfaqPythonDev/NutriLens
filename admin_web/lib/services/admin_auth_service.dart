@@ -24,11 +24,20 @@ class AdminAuthService {
       throw Exception('Authentication failed: No user account found.');
     }
 
-    final userDoc = await _firestore.collection('users').doc(uid).get();
+    DocumentSnapshot<Map<String, dynamic>> userDoc;
+    try {
+      userDoc = await _firestore.collection('users').doc(uid).get();
+    } on FirebaseException catch (e) {
+      await _auth.signOut();
+      if (e.code == 'permission-denied') {
+        throw Exception('Permission Denied: Ensure Firestore Security Rules are published in Firebase Console and your user doc (users/$uid) exists.');
+      }
+      rethrow;
+    }
 
     if (!userDoc.exists || userDoc.data() == null) {
       await _auth.signOut();
-      throw Exception('Access Denied: User profile document not found in database.');
+      throw Exception('Access Denied: User profile document (users/$uid) not found in Firestore.');
     }
 
     final data = userDoc.data()!;
