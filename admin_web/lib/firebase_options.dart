@@ -16,8 +16,16 @@ class DefaultFirebaseOptions {
     }
   }
 
+  static const String _webApiKey = String.fromEnvironment(
+    'FIREBASE_WEB_API_KEY',
+    defaultValue: String.fromEnvironment(
+      'FIREBASE_API_KEY',
+      defaultValue: 'AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0',
+    ),
+  );
+
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: "AIzaSyD1RIo1c0aDsWULLi9J7495hpXbS0N9zh0",
+    apiKey: _webApiKey,
     appId: "1:540029186072:web:87a103dafc37b3e113d36d",
     messagingSenderId: "540029186072",
     projectId: "nutrilens-c590d",
