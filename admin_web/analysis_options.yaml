@@ -1,0 +1,10 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_single_quotes: false
+    prefer_const_constructors: false
+    prefer_const_declarations: false
+    deprecated_member_use: false
+    use_build_context_synchronously: false
+    unnecessary_const: false
