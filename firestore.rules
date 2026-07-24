@@ -15,7 +15,7 @@ service cloud.firestore {
 
     // USERS: a user can read/write only their own doc; admins can read/write all.
     match /users/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if isSignedIn() && request.auth.uid == uid;
       // A user may create/update their own doc but may NOT set/change their own role.
       allow create, update: if isSignedIn() && request.auth.uid == uid
         && (!('role' in request.resource.data)
