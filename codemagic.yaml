@@ -68,14 +68,22 @@ workflows:
       flutter: stable
       node: 20
     scripts:
+      - name: Clean build cache
+        script: |
+          cd admin_web
+          flutter clean
       - name: Flutter pub get (admin_web)
         script: |
           cd admin_web
           flutter pub get
+      - name: Analyze code
+        script: |
+          cd admin_web
+          flutter analyze
       - name: Build Flutter Web (release)
         script: |
           cd admin_web
-          flutter build web --release
+          flutter build web --release --web-renderer html
       - name: Install Firebase CLI
         script: |
           npm install -g firebase-tools
