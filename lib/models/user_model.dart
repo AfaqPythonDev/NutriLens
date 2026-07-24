@@ -8,6 +8,7 @@ class UserModel {
   final String role; // 'user' | 'admin'
   final bool disabled;
   final DateTime createdAt;
+  final DateTime? lastLoginAt;
   final bool emailVerified;
 
   const UserModel({
@@ -17,8 +18,11 @@ class UserModel {
     this.role = 'user',
     this.disabled = false,
     required this.createdAt,
+    this.lastLoginAt,
     this.emailVerified = false,
   });
+
+  String get name => fullName;
 
   bool get isAdmin => role == 'admin';
 
@@ -26,12 +30,15 @@ class UserModel {
     return UserModel(
       uid: json['uid'] as String? ?? '',
       email: json['email'] as String? ?? '',
-      fullName: json['fullName'] as String? ?? 'Gym Member',
+      fullName: json['name'] as String? ?? json['fullName'] as String? ?? 'Gym Member',
       role: json['role'] as String? ?? 'user',
       disabled: json['disabled'] as bool? ?? false,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
+      lastLoginAt: json['lastLoginAt'] != null
+          ? DateTime.tryParse(json['lastLoginAt'].toString())
+          : null,
       emailVerified: json['emailVerified'] as bool? ?? false,
     );
   }
@@ -39,10 +46,12 @@ class UserModel {
   Map<String, dynamic> toJson() => {
         'uid': uid,
         'email': email,
+        'name': fullName,
         'fullName': fullName,
         'role': role,
         'disabled': disabled,
         'createdAt': createdAt.toIso8601String(),
+        'lastLoginAt': (lastLoginAt ?? DateTime.now()).toIso8601String(),
         'emailVerified': emailVerified,
       };
 
@@ -53,6 +62,7 @@ class UserModel {
     String? role,
     bool? disabled,
     DateTime? createdAt,
+    DateTime? lastLoginAt,
     bool? emailVerified,
   }) {
     return UserModel(
@@ -62,6 +72,7 @@ class UserModel {
       role: role ?? this.role,
       disabled: disabled ?? this.disabled,
       createdAt: createdAt ?? this.createdAt,
+      lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       emailVerified: emailVerified ?? this.emailVerified,
     );
   }

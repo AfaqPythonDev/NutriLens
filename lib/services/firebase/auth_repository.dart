@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/errors/failures.dart';
-import '../../models/user_model.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth;
@@ -34,7 +34,76 @@ class AuthRepository {
     }
   }
 
-  /// Sign in with email & password and check account status
+  /// Ensures users/{uid} document exists/is updated in Firestore on sign-up AND every login.
+  /// Sets: email, name, role (default "user", never overwrites existing admin), disabled, createdAt, lastLoginAt.
+  /// Uses SetOptions(merge: true) to preserve unmentioned fields.
+  Future<void> _syncUserDocument({
+    required User user,
+    String? nameInput,
+  }) async {
+    final docRef = _firestore.collection('users').doc(user.uid);
+    final now = DateTime.now().toIso8601String();
+
+    try {
+      final snapshot = await docRef.get();
+
+      String roleToUse = 'user';
+      bool disabledToUse = false;
+      String? createdAtToUse;
+      String existingName = '';
+
+      if (snapshot.exists && snapshot.data() != null) {
+        final data = snapshot.data()!;
+        roleToUse = data['role'] as String? ?? 'user'; // Never overwrite existing admin role
+        disabledToUse = data['disabled'] as bool? ?? false;
+        createdAtToUse = data['createdAt'] as String?;
+        existingName = (data['name'] as String?) ?? (data['fullName'] as String?) ?? '';
+
+        if (disabledToUse) {
+          await signOut();
+          throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
+        }
+      }
+
+      final resolvedName = (nameInput != null && nameInput.trim().isNotEmpty)
+          ? nameInput.trim()
+          : (existingName.isNotEmpty
+              ? existingName
+              : (user.displayName != null && user.displayName!.isNotEmpty
+                  ? user.displayName!
+                  : 'Gym Member'));
+
+      final userData = <String, dynamic>{
+        'uid': user.uid,
+        'email': user.email ?? '',
+        'name': resolvedName,
+        'fullName': resolvedName,
+        'role': roleToUse,
+        'disabled': disabledToUse,
+        'lastLoginAt': now,
+        'emailVerified': user.emailVerified,
+      };
+
+      if (createdAtToUse != null) {
+        userData['createdAt'] = createdAtToUse;
+      } else {
+        userData['createdAt'] = now;
+      }
+
+      await docRef.set(userData, SetOptions(merge: true));
+    } catch (e) {
+      final errorMsg = 'Firestore user doc write error [users/${user.uid}]: $e';
+      print(errorMsg);
+      debugPrint(errorMsg);
+
+      if (e is AuthFailure) {
+        rethrow;
+      }
+      throw AuthFailure('Failed to sync user profile in database: ${e.toString()}');
+    }
+  }
+
+  /// Sign in with email & password and update users/{uid} doc
   Future<UserCredential?> signInWithEmail(String email, String password) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
@@ -42,17 +111,11 @@ class AuthRepository {
         password: password,
       );
 
-      final uid = credential.user?.uid ?? _auth.currentUser?.uid;
-      if (uid != null) {
-        final doc = await _firestore.collection('users').doc(uid).get();
-        if (doc.exists && doc.data() != null) {
-          final disabled = doc.data()?['disabled'] as bool? ?? false;
-          if (disabled) {
-            await signOut();
-            throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
-          }
-        }
+      final user = credential.user ?? _auth.currentUser;
+      if (user != null) {
+        await _syncUserDocument(user: user);
       }
+
       return credential;
     } on FirebaseAuthException catch (e) {
       final message = switch (e.code) {
@@ -73,7 +136,7 @@ class AuthRepository {
     }
   }
 
-  /// Register with email, full name, and password
+  /// Register with email, full name, and password & create users/{uid} doc
   Future<UserCredential?> registerWithEmail({
     required String email,
     required String password,
@@ -87,26 +150,11 @@ class AuthRepository {
 
       final user = credential.user ?? _auth.currentUser;
       if (user != null) {
-        // Send email verification
         try {
           await user.sendEmailVerification();
         } catch (_) {}
 
-        // Create users/{uid} document in Firestore with role: "user"
-        final userModel = UserModel(
-          uid: user.uid,
-          email: user.email ?? email.trim(),
-          fullName: fullName.trim().isEmpty ? 'Gym Member' : fullName.trim(),
-          role: 'user', // ALWAYS default role: "user"
-          disabled: false,
-          createdAt: DateTime.now(),
-          emailVerified: user.emailVerified,
-        );
-
-        await _firestore.collection('users').doc(user.uid).set(
-              userModel.toJson(),
-              SetOptions(merge: true),
-            );
+        await _syncUserDocument(user: user, nameInput: fullName);
       }
 
       return credential;
@@ -120,6 +168,7 @@ class AuthRepository {
       };
       throw AuthFailure(message, code: e.code);
     } catch (e) {
+      if (e is AuthFailure) rethrow;
       if (_auth.currentUser != null) {
         return null;
       }
@@ -127,7 +176,7 @@ class AuthRepository {
     }
   }
 
-  /// Google Sign-In with user document setup
+  /// Google Sign-In with users/{uid} doc sync
   Future<UserCredential?> signInWithGoogle({String? serverClientId}) async {
     try {
       GoogleSignInAccount? googleUser;
@@ -155,26 +204,10 @@ class AuthRepository {
       final user = userCredential.user ?? _auth.currentUser;
 
       if (user != null) {
-        final docRef = _firestore.collection('users').doc(user.uid);
-        final doc = await docRef.get();
-
-        if (doc.exists && (doc.data()?['disabled'] as bool? ?? false)) {
-          await signOut();
-          throw AuthFailure('This account has been disabled by an administrator.', code: 'USER_DISABLED');
-        }
-
-        if (!doc.exists) {
-          final userModel = UserModel(
-            uid: user.uid,
-            email: user.email ?? '',
-            fullName: user.displayName ?? googleUser.displayName ?? 'Gym Member',
-            role: 'user',
-            disabled: false,
-            createdAt: DateTime.now(),
-            emailVerified: user.emailVerified,
-          );
-          await docRef.set(userModel.toJson(), SetOptions(merge: true));
-        }
+        await _syncUserDocument(
+          user: user,
+          nameInput: googleUser.displayName ?? user.displayName,
+        );
       }
 
       return userCredential;
@@ -240,9 +273,7 @@ class AuthRepository {
     final uid = user.uid;
 
     try {
-      // 1. Delete user document from Firestore
       await _firestore.collection('users').doc(uid).delete();
-      // 2. Delete user account from Firebase Auth
       await user.delete();
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
