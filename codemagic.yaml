@@ -82,7 +82,7 @@ workflows:
           flutter build web --release
       - name: Install Firebase CLI
         script: |
-          npm install -g firebase-tools
+          npm install -g firebase-tools --force
       - name: Deploy to Firebase Hosting
         script: |
           firebase deploy \
